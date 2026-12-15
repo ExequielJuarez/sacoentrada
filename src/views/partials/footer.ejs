@@ -1,0 +1,38 @@
+<footer class="pie">
+  <div class="pie__grilla contenedor">
+    <div class="pie__marca">
+      <a href="/" class="marca"><%- include('logo') %><span class="marca__texto">Saco<b>Entrada</b></span></a>
+      <p>Entradas para teatro, musicales y shows. Comprá en minutos y mostrá tu entrada desde el celular.</p>
+    </div>
+    <nav aria-label="Cartelera">
+      <h2>Cartelera</h2>
+      <ul>
+        <% categorias.LISTA.slice(0, 5).forEach(c => { %><li><a href="/cartelera?categoria=<%= c.clave %>"><%= c.nombre %></a></li><% }) %>
+      </ul>
+    </nav>
+    <nav aria-label="Organizadores">
+      <h2>Organizadores</h2>
+      <ul>
+        <li><a href="/publicar">Publicá tu evento</a></li>
+        <li><a href="/registrarse?tipo=organizador">Crear cuenta de organizador</a></li>
+        <li><a href="/panel">Mis eventos</a></li>
+      </ul>
+    </nav>
+    <div>
+      <h2>Ayuda</h2>
+      <ul>
+        <li><a href="/mis-entradas">Mis entradas</a></li>
+        <% if (sitio.whatsapp) { %><li><a href="https://wa.me/<%= sitio.whatsapp %>" target="_blank" rel="noopener">WhatsApp</a></li><% } %>
+        <% if (sitio.email) { %><li><a href="mailto:<%= sitio.email %>"><%= sitio.email %></a></li><% } %>
+      </ul>
+    </div>
+  </div>
+  <p class="pie__legal contenedor"><%= sitio.nombre %> no organiza los eventos publicados: las funciones, precios y condiciones los define cada organizador. © <%= new Date().getFullYear() %></p>
+</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<% if (locals.flash) { %><div id="flash" data-mensaje="<%= flash %>" hidden></div><% } %>
+<script src="/js/base.js"></script>
+<% [].concat(locals.scripts || []).forEach(js => { %><script src="/js/<%= js %>.js"></script>
+<% }) %>
+</body>
+</html>

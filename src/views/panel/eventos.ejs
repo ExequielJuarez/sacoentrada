@@ -1,0 +1,96 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="contenido" class="contenedor pagina">
+  <header class="pagina__cabeza">
+    <div><p class="etiqueta"><%= moderacion ? 'Administración' : 'Panel del organizador' %></p><h1><%= titulo %></h1></div>
+    <a class="btn btn--primario" href="/panel/eventos/nuevo">+ Publicar evento</a>
+  </header>
+  <%- include('../partials/panel-menu') %>
+
+  <% if (cobros) { %>
+    <section class="cobros <%= cobros.conectado ? 'cobros--ok' : '' %>" aria-labelledby="tituloCobros">
+      <div class="cobros__texto">
+        <h2 id="tituloCobros"><%= cobros.conectado ? 'Cobros con Mercado Pago: conectado' : 'Conectá tu Mercado Pago para cobrar' %></h2>
+        <% if (cobros.conectado) { %>
+          <p>La plata de tus entradas te llega directo a tu cuenta de Mercado Pago en cada venta.<% if (cobros.simulado) { %> <strong>Modo prueba: todavía no se cobra de verdad.</strong><% } %></p>
+        <% } else { %>
+          <p>Las entradas se pagan con Mercado Pago y la plata va directo a tu cuenta. Sin conectarla, tus eventos pagos no se pueden aprobar.</p>
+        <% } %>
+      </div>
+      <% if (cobros.conectado) { %>
+        <form method="POST" action="/panel/mercadopago/desconectar" data-confirmar="¿Desconectar Mercado Pago? Tus eventos pagos dejan de venderse hasta que la conectes otra vez."><button class="btn btn--linea btn--chico" type="submit">Desconectar</button></form>
+      <% } else { %>
+        <a class="btn btn--mp" href="/panel/mercadopago/conectar">Conectar Mercado Pago</a>
+      <% } %>
+    </section>
+  <% } %>
+
+  <% if (totales) { %>
+    <div class="tarjetas-datos">
+      <div><span>Eventos</span><strong><%= lista.length %></strong></div>
+      <div><span>Entradas vendidas</span><strong><%= totales.entradas.toLocaleString('es-AR') %></strong></div>
+      <div><span>Recaudado</span><strong><%= formatoPesos(totales.recaudado).replace('Gratis', '$0') %></strong><small>sin cargo por servicio</small></div>
+    </div>
+  <% } %>
+
+  <% if (moderacion) { %>
+    <nav class="filtro-estados" aria-label="Filtrar por estado">
+      <a href="/panel/moderacion" class="<%= !estado ? 'activo' : '' %>">Todos</a>
+      <% estados.forEach(e => { %><a href="/panel/moderacion?estado=<%= e %>" class="<%= estado === e ? 'activo' : '' %>"><%- include('../partials/estado', { estado: e }) %><% if (e === 'pendiente' && pendientes) { %> <b><%= pendientes %></b><% } %></a><% }) %>
+    </nav>
+  <% } %>
+
+  <% if (!lista.length) { %>
+    <div class="vacio">
+      <strong><%= moderacion ? 'No hay eventos acá' : 'Todavía no publicaste eventos' %></strong>
+      <p><%= moderacion ? 'Cuando los organizadores publiquen, aparecen en esta lista.' : 'Cargá tu primera obra o show: fechas, sectores, precios y afiche.' %></p>
+      <% if (!moderacion) { %><a class="btn btn--primario" href="/panel/eventos/nuevo">Publicar mi primer evento</a><% } %>
+    </div>
+  <% } else { %>
+    <ul class="lista-panel">
+      <% lista.forEach(e => { const pct = e.capacidad ? Math.round((e.entradas / e.capacidad) * 100) : 0; %>
+        <li class="evento-panel">
+          <div class="evento-panel__afiche"><%- include('../partials/afiche', { evento: e }) %></div>
+          <div class="evento-panel__info">
+            <div class="evento-panel__titulo">
+              <%- include('../partials/estado', { estado: e.estado }) %>
+              <% if (e.destacado) { %><span class="estado estado--destacado">★ Destacado</span><% } %>
+              <% if (e.terminado) { %><span class="estado">Sin fechas a futuro</span><% } %>
+              <% if (moderacion && e.organizador && !puedeCobrar(e.organizador) && e.sectores.some(s => Number(s.precio) > 0)) { %><span class="estado estado--rechazado">Sin Mercado Pago</span><% } %>
+            </div>
+            <h2><a href="/eventos/<%= e.slug %>"><%= e.titulo %></a></h2>
+            <p class="tenue"><%= e.categoriaNombre %> · <%= e.lugar %>, <%= e.ciudad %><%= moderacion && e.organizador ? ' · ' + (e.organizador.productora || e.organizador.nombre) : '' %></p>
+            <p class="tenue"><%= e.funciones.length %> <%= e.funciones.length === 1 ? 'función' : 'funciones' %><%= e.proxima ? ' · próxima: ' + fechas.dia(e.proxima) + ' ' + fechas.hora(e.proxima) + ' h' : '' %></p>
+            <% if (e.estado === 'rechazado' && e.motivoRechazo) { %><p class="aviso aviso--error">Motivo: <%= e.motivoRechazo %>. Corregilo y se vuelve a revisar.</p><% } %>
+            <div class="barra-venta" role="img" aria-label="Vendido <%= pct %>%"><span style="width:<%= Math.min(100, pct) %>%"></span></div>
+            <p class="evento-panel__venta"><strong><%= e.entradas %></strong> de <%= e.capacidad %> entradas · <strong><%= formatoPesos(e.recaudado).replace('Gratis', '$0') %></strong></p>
+          </div>
+          <div class="evento-panel__acciones">
+            <a class="btn btn--linea btn--chico" href="/panel/eventos/<%= e.id %>/ventas">Ventas</a>
+            <a class="btn btn--linea btn--chico" href="/panel/eventos/<%= e.id %>/editar">Editar</a>
+            <% if (e.estado === 'publicado') { %>
+              <form method="POST" action="/panel/eventos/<%= e.id %>/estado"><input type="hidden" name="accion" value="pausar"><button class="btn btn--linea btn--chico" type="submit">Pausar venta</button></form>
+            <% } else if (e.estado === 'pausado') { %>
+              <form method="POST" action="/panel/eventos/<%= e.id %>/estado"><input type="hidden" name="accion" value="reanudar"><button class="btn btn--linea btn--chico" type="submit">Reanudar venta</button></form>
+            <% } %>
+            <% if (moderacion) { %>
+              <% if (e.estado !== 'publicado' && e.estado !== 'pausado') { %>
+                <form method="POST" action="/panel/eventos/<%= e.id %>/estado"><input type="hidden" name="accion" value="aprobar"><button class="btn btn--primario btn--chico" type="submit">Aprobar</button></form>
+              <% } %>
+              <% if (e.estado !== 'rechazado') { %>
+                <form method="POST" action="/panel/eventos/<%= e.id %>/estado" data-motivo><input type="hidden" name="accion" value="rechazar"><input type="hidden" name="motivo"><button class="btn btn--peligro-linea btn--chico" type="submit">Rechazar</button></form>
+              <% } %>
+              <% if (e.estado === 'publicado') { %>
+                <form method="POST" action="/panel/eventos/<%= e.id %>/estado"><input type="hidden" name="accion" value="destacar"><button class="btn btn--linea btn--chico" type="submit"><%= e.destacado ? 'Quitar de portada' : '★ Destacar' %></button></form>
+              <% } %>
+            <% } %>
+            <% if (!e.entradas) { %>
+              <form method="POST" action="/panel/eventos/<%= e.id %>?_method=DELETE" data-confirmar="¿Borrar «<%= e.titulo %>»? No se puede deshacer."><button class="btn btn--peligro-linea btn--chico" type="submit">Borrar</button></form>
+            <% } %>
+          </div>
+        </li>
+      <% }) %>
+    </ul>
+  <% } %>
+</main>
+<%- include('../partials/footer') %>

@@ -1,0 +1,29 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido">
+  <section class="portada contenedor">
+    <div class="portada__banner">
+      <div>
+        <p class="portada__sobre">Para organizadores</p>
+        <h1>Publicá tu evento y llená la sala</h1>
+        <p>Salas, compañías, productoras y artistas: cargá tu obra, musical o show y vendé las entradas online.</p>
+      </div>
+      <% if (usuarioLocal) { %>
+        <a class="btn btn--blanco" href="/mi-cuenta#organizador">Activar cuenta de organizador</a>
+      <% } else { %>
+        <a class="btn btn--blanco" href="/registrarse?tipo=organizador">Crear cuenta de organizador</a>
+      <% } %>
+    </div>
+  </section>
+  <section class="contenedor bloque" aria-labelledby="tituloComo">
+    <header class="bloque__cabeza"><h2 id="tituloComo">Cómo funciona</h2></header>
+    <ol class="pasos">
+      <li><span class="pasos__n">1</span><div><h3>Cargá el evento</h3><p>Título, sinopsis, afiche, sala y todas las fechas en un formulario.</p></div></li>
+      <li><span class="pasos__n">2</span><div><h3>Armá tus sectores</h3><p>Platea, pullman o general: cada uno con su precio y cupo por función.</p></div></li>
+      <li><span class="pasos__n">3</span><div><h3>Seguí tus ventas</h3><p>Entradas vendidas por función y la lista de compradores para la puerta.</p></div></li>
+    </ol>
+    <p class="tenue centro" style="margin-top:1.2rem">Revisamos cada evento antes de publicarlo para cuidar a tu público.</p>
+    <% if (!usuarioLocal) { %><p class="centro"><a href="/ingresar?volver=/publicar">Ya tengo cuenta: ingresar</a></p><% } %>
+  </section>
+</main>
+<%- include('partials/footer') %>

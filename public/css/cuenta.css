@@ -1,0 +1,84 @@
+/* ===== SacoEntrada · cuenta: ingresar, registrarse, mis entradas, entrada y mi cuenta ===== */
+
+/* ── Ingresar / registrarse ── */
+.acceso { display: grid; justify-items: center; padding: 1.2rem 1rem 2rem; background: linear-gradient(var(--tarjeta), var(--tarjeta)) top / 100% 140px no-repeat; }
+.acceso__caja { width: 100%; max-width: 440px; padding: 1.4rem 1.2rem; border-radius: 16px; background: #fff; border: 1px solid var(--linea); box-shadow: var(--sombra); }
+.acceso__caja--ancha { max-width: 560px; }
+.acceso__caja h1 { margin-bottom: .3rem; }
+.acceso__caja > .tenue { margin-bottom: 1.2rem; font-size: .92rem; }
+.acceso__pie { margin: 1.2rem 0 0; text-align: center; color: var(--gris); font-size: .92rem; }
+.acceso__pie a { font-weight: 600; }
+
+/* ── Mis entradas ── */
+.lista-entradas { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.mi-entrada { display: flex; align-items: center; gap: .85rem; padding: .8rem; border-radius: 12px; background: var(--tarjeta); color: inherit; text-decoration: none; }
+.mi-entrada--pasada { opacity: .6; }
+.mi-entrada__cal { display: grid; place-items: center; flex: none; width: 54px; padding: .4rem 0; border-radius: 10px; background: var(--marca); color: #fff; font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.mi-entrada--pasada .mi-entrada__cal { background: var(--gris); }
+.mi-entrada__cal strong { font-size: 1.45rem; line-height: 1; }
+.mi-entrada__info { min-width: 0; flex: 1; }
+.mi-entrada__info strong { display: block; color: var(--marca); font-size: 1rem; line-height: 1.25; }
+.mi-entrada__info small { display: block; color: var(--gris); font-size: .8rem; }
+.mi-entrada__info small:first-of-type { }
+.mi-entrada__ir { color: var(--marca); font-size: 1.3rem; }
+@media (hover: hover) { .mi-entrada:hover { box-shadow: var(--sombra); } }
+
+/* ── La entrada (ticket) ── */
+.ticket { margin-bottom: 1rem; border-radius: 18px; overflow: hidden; background: #fff; border: 1px solid var(--linea); box-shadow: var(--sombra); }
+.ticket__cabeza { padding: 1.2rem 1.2rem 1rem; background: var(--negro); color: #fff; }
+.ticket__cabeza .etiqueta { color: #ff6d93; }
+.ticket__cabeza h1 { margin-bottom: .3rem; font-size: clamp(1.4rem, 6vw, 2rem); }
+.ticket__cabeza p { color: #c9ccd1; margin: 0; font-size: .9rem; }
+.ticket__datos { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem .8rem; padding: 1.1rem 1.2rem 1.3rem; }
+.ticket__datos span { display: block; font-size: .7rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--gris); }
+.ticket__datos strong { display: block; font-size: 1.02rem; }
+.ticket__corte { position: relative; height: 0; border-top: 2px dashed var(--linea); margin: 0 16px; }
+.ticket__corte::before, .ticket__corte::after { content: ""; position: absolute; top: -15px; width: 30px; height: 30px; border-radius: 50%; background: var(--fondo); border: 1px solid var(--linea); }
+.ticket__corte::before { left: -33px; }
+.ticket__corte::after { right: -33px; }
+.ticket__codigo { display: grid; justify-items: center; gap: .55rem; padding: 1.3rem 1.2rem 1.5rem; text-align: center; }
+.ticket__codigo > span { font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.ticket__codigo > strong { font: 700 clamp(1.4rem, 7vw, 2rem)/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .1em; color: var(--marca); }
+.ticket__codigo small { color: var(--gris); }
+.ticket--cancelada { filter: grayscale(1); opacity: .7; }
+.barras { display: flex; align-items: stretch; gap: 3px; height: 64px; padding: 6px 10px; max-width: 100%; overflow: hidden; }
+.barras i { display: block; width: var(--a); background: var(--negro); }
+.resumen { margin: 0 0 1.2rem; padding: .9rem 1rem; border-radius: 12px; background: var(--tarjeta); }
+.resumen div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; color: var(--gris); }
+.resumen dd { margin: 0; color: var(--tinta); font-weight: 500; }
+.resumen__total { margin-top: .35rem; padding-top: .6rem !important; border-top: 1px dashed #cfd3d8; }
+.resumen__total dt { color: var(--tinta); font-weight: 600; }
+.resumen__total dd { font-size: 1.35rem; font-weight: 700; color: var(--marca); }
+.acciones--centro .btn { flex: 1 1 200px; }
+
+/* ── Mi cuenta ── */
+.datos-lista { display: grid; margin: 0; }
+.datos-lista div { display: flex; justify-content: space-between; gap: .3rem 1rem; flex-wrap: wrap; padding: .65rem 0; border-bottom: 1px solid var(--linea); }
+.datos-lista div:last-child { border-bottom: 0; }
+.datos-lista dt { color: var(--gris); }
+.datos-lista dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+
+@media (min-width: 640px) {
+  .acceso { padding-top: 2.5rem; background-size: 100% 200px; }
+  .acceso__caja { padding: 2rem; }
+  .ticket__cabeza { padding: 1.6rem 2rem 1.2rem; }
+  .ticket__datos { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 1.3rem 2rem 1.5rem; }
+}
+@media print {
+  .ticket { box-shadow: none; border: 2px solid #000; }
+  .ticket__cabeza { background: #fff; color: #000; border-bottom: 1px solid #000; }
+  .ticket__corte::before, .ticket__corte::after { display: none; }
+}
+
+/* ── Estado del pago (compra pendiente / no pagada) ───── */
+.estado-pago { margin-bottom: 1.25rem; padding: 1.2rem; border-radius: 14px; border: 1px solid var(--linea); background: #fff; text-align: center; }
+.estado-pago h1 { margin: 0 0 .4rem; font-size: 1.3rem; }
+.estado-pago p { margin: 0 0 1rem; color: var(--gris); line-height: 1.5; }
+.estado-pago--pendiente { border-color: #f3d38a; background: #fff8e6; }
+.estado-pago form, .estado-pago .btn { margin: 0; }
+
+/* ── Pago de prueba ───────────────────────────────────── */
+.pago-prueba { display: grid; gap: 1rem; }
+.pago-prueba__aviso { padding: .8rem 1rem; border-radius: 10px; background: #fff8e6; border: 1px solid #f3d38a; font-size: .9rem; line-height: 1.5; }
+.pago-prueba__botones { display: grid; gap: .6rem; }
+.pago-prueba__botones form, .pago-prueba__botones .btn { width: 100%; margin: 0; }

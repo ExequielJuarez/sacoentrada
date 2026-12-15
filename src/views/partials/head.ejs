@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title><%= titulo %> | <%= sitio.nombre %></title>
+  <meta name="description" content="<%= locals.descripcion || 'Comprá entradas para teatro, musicales, stand-up y shows. Y si organizás, publicá tu evento.' %>">
+  <meta name="theme-color" content="#000000">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/base.css">
+  <% [].concat(locals.estilo || []).forEach(hoja => { %><link rel="stylesheet" href="/css/<%= hoja %>.css">
+  <% }) %>
+</head>
+<body>
+<a class="saltar" href="#contenido">Ir al contenido</a>

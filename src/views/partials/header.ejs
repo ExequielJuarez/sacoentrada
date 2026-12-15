@@ -1,0 +1,83 @@
+<%# Encabezado: barra negra con logo, buscador y cuenta + franja gris de categorías.
+    En celular: ☰ a la izquierda, buscador a todo el ancho y categorías deslizables. %>
+<% const u = usuarioLocal; const sec = locals.seccion || ''; const qActual = locals.filtros ? filtros.q : ''; const catActual = locals.filtros ? filtros.categoria : ''; %>
+<header class="cabecera">
+  <div class="cabecera__fila contenedor">
+    <button class="cabecera__menu" type="button" aria-expanded="false" aria-controls="menuPrincipal" data-menu>
+      <span class="hamburguesa" aria-hidden="true"><span></span></span><span class="oculto">Menú</span>
+    </button>
+    <a href="/" class="marca" aria-label="<%= sitio.nombre %>, inicio">
+      <%- include('logo') %>
+      <span class="marca__texto">Saco<b>Entrada</b></span>
+    </a>
+    <form class="buscador" action="/cartelera" method="GET" role="search">
+      <label class="oculto" for="buscarCab">Buscar eventos</label>
+      <input id="buscarCab" type="search" name="q" value="<%= qActual %>" placeholder="Buscá obras, artistas, salas…" autocomplete="off" enterkeyhint="search">
+      <button type="submit" aria-label="Buscar"><%- include('icono', { n: 'buscar' }) %></button>
+    </form>
+    <div class="cabecera__cuenta">
+      <% if (u) { %>
+        <a class="cabecera__link" href="/mis-entradas"><%- include('icono', { n: 'entrada' }) %><span>Mis entradas</span></a>
+        <details class="usuario">
+          <summary aria-label="Menú de <%= u.nombre %>"><span class="usuario__inicial"><%= u.nombre.charAt(0) %></span></summary>
+          <div class="usuario__menu">
+            <p><strong><%= u.nombre %> <%= u.apellido %></strong><small><%= u.email %></small></p>
+            <a href="/mis-entradas">Mis entradas</a>
+            <% if (esOrganizador(u)) { %><a href="/panel">Mis eventos</a><a href="/panel/eventos/nuevo">Publicar un evento</a><% } %>
+            <% if (esAdmin(u)) { %><a href="/panel/moderacion">Moderación</a><% } %>
+            <a href="/mi-cuenta">Mi cuenta</a>
+            <form action="/salir" method="POST"><button type="submit">Cerrar sesión</button></form>
+          </div>
+        </details>
+      <% } else { %>
+        <a class="cabecera__link" href="/ingresar"><%- include('icono', { n: 'usuario' }) %><span>Ingresar</span></a>
+      <% } %>
+    </div>
+  </div>
+  <nav class="subnav" aria-label="Categorías">
+    <ul class="subnav__lista contenedor">
+      <li><a href="/cartelera" class="<%= sec === 'cartelera' && !catActual ? 'activo' : '' %>">Todos</a></li>
+      <% categorias.LISTA.forEach(c => { %><li><a href="/cartelera?categoria=<%= c.clave %>" class="<%= catActual === c.clave ? 'activo' : '' %>"><%= c.nombre %></a></li><% }) %>
+      <li class="subnav__destacado"><a href="/publicar" class="<%= sec === 'publicar' ? 'activo' : '' %>">Publicá tu evento</a></li>
+    </ul>
+  </nav>
+</header>
+
+<%# Cajón lateral del menú (celular y tablet) %>
+<div class="cajon" id="menuPrincipal" hidden>
+  <div class="cajon__fondo" data-cerrar-menu></div>
+  <nav class="cajon__panel" aria-label="Menú principal">
+    <div class="cajon__cabeza">
+      <% if (u) { %>
+        <span class="usuario__inicial"><%= u.nombre.charAt(0) %></span>
+        <p><strong><%= u.nombre %> <%= u.apellido %></strong><small><%= u.email %></small></p>
+      <% } else { %>
+        <p><strong>¡Hola!</strong><small>Ingresá para comprar y ver tus entradas</small></p>
+      <% } %>
+      <button class="cajon__cerrar" type="button" data-cerrar-menu aria-label="Cerrar menú">✕</button>
+    </div>
+    <% if (!u) { %>
+      <div class="cajon__botones">
+        <a class="btn btn--primario" href="/ingresar">Ingresar</a>
+        <a class="btn btn--linea" href="/registrarse">Crear cuenta</a>
+      </div>
+    <% } %>
+    <ul class="cajon__lista">
+      <li><a href="/">Inicio</a></li>
+      <li><a href="/cartelera">Cartelera</a></li>
+      <% if (u) { %>
+        <li><a href="/mis-entradas">Mis entradas</a></li>
+        <% if (esOrganizador(u)) { %><li><a href="/panel">Mis eventos</a></li><li><a href="/panel/eventos/nuevo">Publicar un evento</a></li><% } %>
+        <% if (esAdmin(u)) { %><li><a href="/panel/moderacion">Moderación</a></li><% } %>
+        <li><a href="/mi-cuenta">Mi cuenta</a></li>
+      <% } else { %>
+        <li><a href="/publicar">Publicá tu evento</a></li>
+      <% } %>
+    </ul>
+    <p class="cajon__titulo">Categorías</p>
+    <ul class="cajon__lista cajon__lista--chica">
+      <% categorias.LISTA.forEach(c => { %><li><a href="/cartelera?categoria=<%= c.clave %>"><%= c.nombre %></a></li><% }) %>
+    </ul>
+    <% if (u) { %><form action="/salir" method="POST" class="cajon__salir"><button class="btn btn--linea btn--bloque" type="submit">Cerrar sesión</button></form><% } %>
+  </nav>
+</div>

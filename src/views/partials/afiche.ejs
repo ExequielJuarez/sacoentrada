@@ -1,0 +1,6 @@
+<%# Afiche del evento: la foto que subió el organizador o, si no hay, uno armado con el título %>
+<% if (evento.imagen) { %>
+  <img class="afiche" src="<%= evento.imagen %>" alt="Afiche de <%= evento.titulo %>" loading="<%= locals.carga || 'lazy' %>">
+<% } else { %>
+  <div class="afiche afiche--vacio afiche--<%= evento.categoria %>" role="img" aria-label="<%= evento.titulo %>"><span><%= evento.titulo %></span></div>
+<% } %>

@@ -1,0 +1,44 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido" class="contenedor pagina">
+  <header class="pagina__cabeza">
+    <div>
+      <h1><%= filtros.q ? `Resultados para “${filtros.q}”` : titulo %></h1>
+      <p class="tenue"><%= lista.length %> <%= lista.length === 1 ? 'evento' : 'eventos' %> con funciones a la venta</p>
+    </div>
+  </header>
+
+  <form class="filtros" action="/cartelera" method="GET" data-filtros>
+    <% if (filtros.q) { %><input type="hidden" name="q" value="<%= filtros.q %>"><% } %>
+    <div class="campo">
+      <label for="f-categoria">Categoría</label>
+      <select id="f-categoria" name="categoria" data-auto-enviar>
+        <option value="">Todas</option>
+        <% categorias.LISTA.forEach(c => { %><option value="<%= c.clave %>" <%= filtros.categoria === c.clave ? 'selected' : '' %>><%= c.nombre %></option><% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label for="f-ciudad">Ciudad</label>
+      <select id="f-ciudad" name="ciudad" data-auto-enviar>
+        <option value="">Todas</option>
+        <% ciudades.forEach(c => { %><option <%= filtros.ciudad === c ? 'selected' : '' %>><%= c %></option><% }) %>
+      </select>
+    </div>
+    <noscript><button class="btn btn--primario" type="submit">Filtrar</button></noscript>
+    <% if (filtros.q || filtros.categoria || filtros.ciudad) { %><a class="filtros__limpiar" href="/cartelera">Limpiar filtros</a><% } %>
+  </form>
+
+  <% if (lista.length) { %>
+    <div class="lista-eventos">
+      <% lista.forEach(evento => { %><%- include('partials/tarjeta-evento', { evento }) %><% }) %>
+    </div>
+  <% } else { %>
+    <div class="vacio">
+      <%- include('partials/icono', { n: 'buscar' }) %>
+      <strong>No encontramos funciones</strong>
+      <p><%= filtros.q || filtros.categoria || filtros.ciudad ? 'Probá con otra búsqueda o sacá algún filtro.' : 'Todavía no hay eventos publicados.' %></p>
+      <% if (filtros.q || filtros.categoria || filtros.ciudad) { %><a class="btn btn--linea" href="/cartelera">Ver toda la cartelera</a><% } %>
+    </div>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

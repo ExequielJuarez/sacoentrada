@@ -1,0 +1,27 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido" class="acceso">
+  <section class="acceso__caja acceso__caja--ancha">
+    <p class="etiqueta">Es gratis</p>
+    <h1>Crear cuenta</h1>
+    <p class="tenue">Con tu cuenta comprás entradas y las tenés siempre a mano.</p>
+    <form action="/registrarse" method="POST" novalidate>
+      <input type="hidden" name="volver" value="<%= volver %>">
+      <div class="form-grilla--2">
+        <%- include('partials/campo', { nombre: 'nombre', etiqueta: 'Nombre', valor: datos.nombre, errores, atributos: 'autocomplete="given-name" required maxlength="40" autofocus' }) %>
+        <%- include('partials/campo', { nombre: 'apellido', etiqueta: 'Apellido', valor: datos.apellido, errores, atributos: 'autocomplete="family-name" required maxlength="40"' }) %>
+      </div>
+      <%- include('partials/campo', { nombre: 'email', etiqueta: 'Email', tipo: 'email', valor: datos.email, errores, atributos: 'autocomplete="email" autocapitalize="none" spellcheck="false" required maxlength="120"' }) %>
+      <%- include('partials/campo', { nombre: 'telefono', etiqueta: 'Celular (opcional)', tipo: 'tel', valor: datos.telefono, errores, atributos: 'autocomplete="tel" inputmode="tel" maxlength="20"' }) %>
+      <%- include('partials/campo-clave', { nombre: 'password', etiqueta: 'Contraseña', errores, ayuda: 'Al menos 8 caracteres', atributos: 'autocomplete="new-password" required minlength="8"' }) %>
+
+      <label class="tilde tilde--caja"><input type="checkbox" name="organizador" value="1" <%= datos.organizador === '1' ? 'checked' : '' %> data-mostrar="#campoProductora"> <span><strong>Quiero publicar mis eventos</strong><small>Para salas, compañías, productoras y artistas.</small></span></label>
+      <div id="campoProductora" <%= datos.organizador === '1' ? '' : 'hidden' %>>
+        <%- include('partials/campo', { nombre: 'productora', etiqueta: 'Sala, compañía o productora', valor: datos.productora, errores, atributos: 'maxlength="80"' }) %>
+      </div>
+      <button type="submit" class="btn btn--primario btn--bloque btn--grande">Crear mi cuenta</button>
+    </form>
+    <p class="acceso__pie">¿Ya tenés cuenta? <a href="/ingresar<%= volver !== '/' ? '?volver=' + encodeURIComponent(volver) : '' %>">Ingresá</a></p>
+  </section>
+</main>
+<%- include('partials/footer') %>

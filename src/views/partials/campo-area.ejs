@@ -1,0 +1,8 @@
+<%# Área de texto. Recibe: nombre, etiqueta, y opcional valor, errores, atributos, ayuda %>
+<% const _errA = (locals.errores || {})[nombre]; %>
+<div class="campo <%= _errA ? 'campo--error' : '' %>">
+  <label for="c-<%= nombre %>"><%= etiqueta %></label>
+  <textarea id="c-<%= nombre %>" name="<%= nombre %>" <%- locals.atributos || '' %>><%= locals.valor ?? '' %></textarea>
+  <% if (locals.ayuda && !_errA) { %><span class="campo__ayuda"><%= ayuda %></span><% } %>
+  <% if (_errA) { %><span class="campo__error"><%= _errA.msg %></span><% } %>
+</div>

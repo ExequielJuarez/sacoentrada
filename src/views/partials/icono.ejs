@@ -1,0 +1,13 @@
+<%# Íconos de línea. Uso: include('icono', { n: 'calendario' }) %>
+<% const _I = {
+  calendario: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',
+  lugar: '<path d="M12 21s-7-6.2-7-11.5a7 7 0 0114 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  precio: '<path d="M3 12.6V4.5A1.5 1.5 0 014.5 3h8.1a1.5 1.5 0 011.06.44l7.4 7.4a1.5 1.5 0 010 2.12l-8.1 8.1a1.5 1.5 0 01-2.12 0l-7.4-7.4A1.5 1.5 0 013 12.6z"/><circle cx="8" cy="8" r="1.6"/>',
+  reloj: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  buscar: '<circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4.2-4.2"/>',
+  usuario: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0116 0"/>',
+  entrada: '<path d="M3 8a2 2 0 012-2h14a2 2 0 012 2v2a2 2 0 000 4v2a2 2 0 01-2 2H5a2 2 0 01-2-2v-2a2 2 0 000-4z"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>',
+  edad: '<circle cx="12" cy="12" r="8.5"/><path d="M8.5 9.5l1.5-1v7M13.5 11h4M15.5 9v4"/>',
+  flecha: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  mas: '<path d="M12 5v14M5 12h14"/>',
+} %><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><%- _I[n] %></svg>

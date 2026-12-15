@@ -1,0 +1,9 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido" class="error-pag">
+  <p class="error-pag__codigo"><%= locals.codigo || '' %></p>
+  <h1><%= titulo %></h1>
+  <p><%= mensaje %></p>
+  <a class="btn btn--primario" href="/">Volver al inicio</a>
+</main>
+<%- include('partials/footer') %>

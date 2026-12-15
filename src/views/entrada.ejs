@@ -1,0 +1,55 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<% const ev = compra.funcion.evento; const cal = fechas.calendario(compra.funcion.fecha); %>
+<main id="contenido" class="contenedor pagina pagina--angosta">
+  <a class="volver" href="/mis-entradas">← Mis entradas</a>
+  <% const pagada = compra.estado === 'confirmada'; %>
+  <% if (!pagada) { %>
+    <section class="estado-pago estado-pago--<%= porPagar ? 'pendiente' : 'cerrado' %>" aria-live="polite">
+      <% if (porPagar) { %>
+        <h1>Falta pagar tu compra</h1>
+        <p>Te guardamos el lugar hasta las <strong><%= fechas.hora(compra.venceEn) %> h</strong>. Cuando se apruebe el pago, acá aparece el código para la puerta.</p>
+        <form method="POST" action="/entradas/<%= compra.codigo %>/pagar"><button class="btn btn--mp btn--bloque btn--grande" type="submit">Pagar <%= formatoPesos(compra.total) %> con Mercado Pago</button></form>
+      <% } else if (compra.estado === 'cancelada') { %>
+        <h1>Compra cancelada</h1>
+        <p>El pago fue devuelto o anulado, así que estas entradas ya no valen.</p>
+      <% } else { %>
+        <h1>Esta compra no se pagó</h1>
+        <p>Se terminó el tiempo para pagar y liberamos los lugares. Si todavía querés ir, volvé a elegir tus entradas.</p>
+        <a class="btn btn--primario btn--bloque" href="/eventos/<%= ev.slug %>">Volver a comprar</a>
+      <% } %>
+    </section>
+  <% } %>
+  <article class="ticket <%= pagada ? '' : 'ticket--cancelada' %>">
+    <div class="ticket__cabeza">
+      <span class="etiqueta">SacoEntrada · <%= categorias.nombre(ev.categoria) %></span>
+      <h1><%= ev.titulo %></h1>
+      <p><%= ev.lugar %><%= ev.direccion ? ' — ' + ev.direccion : '' %>, <%= ev.ciudad %></p>
+    </div>
+    <div class="ticket__datos">
+      <div><span>Fecha</span><strong><%= fechas.dia(compra.funcion.fecha) %></strong></div>
+      <div><span>Hora</span><strong><%= fechas.hora(compra.funcion.fecha) %> h</strong></div>
+      <div><span>Ubicación</span><strong><%= compra.sector.nombre %></strong></div>
+      <div><span>Entradas</span><strong><%= compra.cantidad %></strong></div>
+    </div>
+    <% if (pagada) { %>
+    <div class="ticket__corte" aria-hidden="true"></div>
+    <div class="ticket__codigo">
+      <span>Código para la puerta</span>
+      <strong><%= compra.codigo %></strong>
+      <div class="barras" aria-hidden="true"><% compra.codigo.replace('SE-', '').split('').forEach(ch => { const n = ch.charCodeAt(0); %><i style="--a:<%= (n % 3) + 1 %>px"></i><i style="--a:<%= ((n >> 2) % 3) + 1 %>px"></i><i style="--a:<%= ((n >> 4) % 2) + 2 %>px"></i><% }) %></div>
+      <small>A nombre de <strong><%= compra.nombre %></strong> · DNI <%= compra.dni %></small>
+    </div>
+    <% } %>
+  </article>
+  <dl class="resumen resumen--caja">
+    <div><dt><%= compra.cantidad %> × <%= formatoPesos(compra.precioUnitario) %></dt><dd><%= formatoPesos(compra.precioUnitario * compra.cantidad) %></dd></div>
+    <% if (Number(compra.cargoServicio)) { %><div><dt>Cargo por servicio</dt><dd><%= formatoPesos(compra.cargoServicio) %></dd></div><% } %>
+    <div class="resumen__total"><dt>Total</dt><dd><%= formatoPesos(compra.total) %></dd></div>
+  </dl>
+  <div class="acciones acciones--centro">
+    <% if (pagada) { %><button class="btn btn--linea" type="button" data-imprimir>Imprimir / guardar PDF</button><% } %>
+    <a class="btn btn--linea" href="/eventos/<%= ev.slug %>">Ver el evento</a>
+  </div>
+</main>
+<%- include('partials/footer') %>

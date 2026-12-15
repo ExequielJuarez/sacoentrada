@@ -1,0 +1,59 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="contenido" class="contenedor pagina">
+  <a class="volver" href="/panel">← Mis eventos</a>
+  <header class="pagina__cabeza">
+    <div><p class="etiqueta">Ventas</p><h1><%= evento.titulo %></h1></div>
+    <button class="btn btn--linea" type="button" data-imprimir>Imprimir lista para la puerta</button>
+  </header>
+  <div class="tarjetas-datos">
+    <div><span>Entradas vendidas</span><strong><%= entradas %></strong></div>
+    <div><span>Recaudado</span><strong><%= formatoPesos(recaudado).replace('Gratis', '$0') %></strong><small>sin cargo por servicio</small></div>
+    <div><span>Compras pagadas</span><strong><%= compras.filter(c => c.estado === 'confirmada').length %></strong></div>
+  </div>
+
+  <section class="caja">
+    <h2>Por función</h2>
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead><tr><th>Función</th><% evento.sectores.forEach(s => { %><th><%= s.nombre %></th><% }) %></tr></thead>
+        <tbody>
+          <% porFuncion.forEach(f => { %>
+            <tr>
+              <td><strong><%= fechas.dia(f.fecha) %></strong> <%= fechas.hora(f.fecha) %> h</td>
+              <% f.sectores.forEach(s => { %><td><%= s.vendidas %> / <%= s.cupo %><% if (s.vendidas >= s.cupo) { %> <span class="estado estado--rechazado">Agotado</span><% } %></td><% }) %>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="caja caja--sin-relleno">
+    <h2 class="caja__titulo">Compradores</h2>
+    <% if (!compras.length) { %>
+      <p class="tenue caja__titulo">Todavía no hay ventas.</p>
+    <% } else { %>
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead><tr><th>Código</th><th>A nombre de</th><th>DNI</th><th>Función</th><th>Ubicación</th><th>Cant.</th><th>Total</th><th>Pago</th></tr></thead>
+        <tbody>
+          <% compras.forEach(c => { %>
+            <tr class="<%= c.estado !== 'confirmada' && c.estado !== 'pendiente' ? 'tachado' : '' %>">
+              <td><code><%= c.codigo %></code></td>
+              <td><strong><%= c.nombre %></strong><small class="tenue"><%= c.usuario ? c.usuario.email : '' %></small></td>
+              <td><%= c.dni %></td>
+              <td><%= fechas.dia(c.funcion.fecha) %> <%= fechas.hora(c.funcion.fecha) %></td>
+              <td><%= c.sector.nombre %></td>
+              <td><%= c.cantidad %></td>
+              <td><%= formatoPesos(c.total) %></td>
+              <td><% const ep = { confirmada: ['publicado', 'Pagada'], pendiente: ['pendiente', 'Pagando'], vencida: ['', 'No pagó'], rechazada: ['rechazado', 'Rechazada'], cancelada: ['rechazado', 'Devuelta'] }[c.estado] || ['', c.estado]; %><span class="estado <%= ep[0] ? 'estado--' + ep[0] : '' %>"><%= ep[1] %></span></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <% } %>
+  </section>
+</main>
+<%- include('../partials/footer') %>

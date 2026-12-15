@@ -1,0 +1,184 @@
+/* ===== SacoEntrada · portada, cartelera, evento y compra (primero celular) ===== */
+
+/* ── Banner de la portada ── */
+.portada { padding-top: 1rem; }
+.portada__banner {
+  display: grid; gap: 1rem; padding: 1.3rem 1.2rem; border-radius: var(--radio); color: #fff;
+  background: radial-gradient(120% 140% at 100% 0%, #ff3d6e 0%, transparent 55%), linear-gradient(135deg, var(--marca), #6d0322);
+}
+.portada__banner h1 { margin: 0 0 .35rem; font-size: clamp(1.45rem, 6vw, 2.4rem); font-weight: 700; }
+.portada__banner p { margin: 0; opacity: .92; font-size: .95rem; }
+.portada__sobre { font-size: .72rem !important; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .4rem !important; opacity: .85; }
+.portada__banner .btn { justify-self: start; }
+
+/* ── Bloques ── */
+.bloque { padding-top: 1.8rem; }
+.bloque__cabeza { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: .9rem; }
+.bloque__cabeza h2 { margin: 0; padding-left: .7rem; border-left: 4px solid var(--marca); line-height: 1.1; }
+.bloque__ver { display: inline-flex; align-items: center; gap: .3rem; min-height: 40px; color: var(--marca); text-decoration: none; font-weight: 600; font-size: .9rem; white-space: nowrap; }
+
+/* ── Carrusel de destacados (se desliza con el dedo) ── */
+.carrusel {
+  display: grid; grid-auto-flow: column; grid-auto-columns: 44%; gap: .75rem;
+  margin: 0 -1rem; padding: 0 1rem .4rem; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 1rem;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain;
+}
+.carrusel::-webkit-scrollbar { display: none; }
+.destacado { position: relative; display: block; scroll-snap-align: start; border-radius: 12px; overflow: hidden; color: #fff; text-decoration: none; box-shadow: var(--sombra); }
+.destacado__info { position: absolute; inset: auto 0 0; display: grid; gap: .15rem; padding: 2.2rem .7rem .7rem; background: linear-gradient(transparent, rgb(0 0 0 / 85%)); }
+.destacado__info strong { font-size: .92rem; line-height: 1.2; }
+.destacado__info small { font-size: .74rem; opacity: .85; }
+
+/* ── Tarjeta horizontal ── */
+.lista-eventos { display: grid; grid-template-columns: 1fr; gap: .9rem; }
+.tarjeta { border-radius: var(--radio); background: var(--tarjeta); overflow: hidden; transition: box-shadow .2s, transform .2s; }
+.tarjeta__enlace {
+  display: grid; grid-template-columns: 34% minmax(0, 1fr); grid-template-rows: 1fr auto;
+  grid-template-areas: "afiche cuerpo" "afiche comprar"; height: 100%; color: inherit; text-decoration: none;
+}
+.tarjeta__afiche { grid-area: afiche; background: var(--negro); }
+.tarjeta__afiche .afiche { height: 100%; }
+.tarjeta__cuerpo { grid-area: cuerpo; display: flex; flex-direction: column; gap: .15rem; padding: .8rem .85rem .6rem; min-width: 0; }
+.tarjeta__cat { font-size: .68rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--gris); }
+.tarjeta h3 { margin: 0 0 .35rem; color: var(--marca); font-size: 1.05rem; font-weight: 600; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.tarjeta__datos { display: grid; gap: .3rem; list-style: none; margin: 0; padding: 0; font-size: .82rem; color: var(--tinta); }
+.tarjeta__datos li { display: flex; align-items: flex-start; gap: .4rem; }
+.tarjeta__datos .icono { margin-top: .1em; color: var(--tinta); }
+.tarjeta__datos span { min-width: 0; }
+.tarjeta__datos em { font-style: normal; color: var(--marca); font-weight: 500; text-transform: none; }
+.tarjeta__comprar { grid-area: comprar; display: grid; place-items: center; min-height: 40px; background: var(--marca); color: #fff; font-size: .85rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; transition: background-color .15s; }
+@media (hover: hover) {
+  .tarjeta:hover { box-shadow: var(--sombra); transform: translateY(-2px); }
+  .tarjeta:hover .tarjeta__comprar { background: var(--marca-osc); }
+}
+
+/* ── Pasos ── */
+.pasos { display: grid; gap: .6rem; list-style: none; margin: 0; padding: 0; }
+.pasos li { display: flex; align-items: flex-start; gap: .85rem; padding: .95rem 1rem; border-radius: 12px; background: var(--tarjeta); }
+.pasos__n { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--marca); color: #fff; font-weight: 700; }
+.pasos h3 { margin: 0 0 .15rem; font-size: 1rem; }
+.pasos p { margin: 0; color: var(--gris); font-size: .88rem; }
+
+/* ── Banner organizadores ── */
+.banner-org { display: grid; gap: 1rem; padding: 1.3rem 1.2rem; border-radius: var(--radio); background: var(--negro); color: #fff; }
+.banner-org h2 { margin-bottom: .3rem; }
+.banner-org p { margin: 0; color: #c9ccd1; font-size: .92rem; }
+.banner-org .btn { width: 100%; }
+
+/* ── Cartelera: filtros ── */
+.filtros { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; align-items: end; margin-bottom: 1.2rem; }
+.filtros .campo { margin: 0; }
+.filtros .campo label { font-size: .78rem; color: var(--gris); }
+.filtros__limpiar { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; min-height: 36px; font-size: .88rem; font-weight: 500; }
+
+/* ── Página del evento ── */
+.banda-aviso { margin: 0; padding: .75rem 1rem; text-align: center; background: var(--ambar-claro); color: var(--ambar); font-size: .9rem; }
+.evento-pag { padding-bottom: 1rem; }
+.ficha { padding-top: 1rem; }
+.ficha__cabeza { display: grid; justify-items: center; gap: .9rem; }
+.ficha__afiche { width: min(64%, 300px); border-radius: 12px; overflow: hidden; box-shadow: 0 14px 36px rgb(16 24 40 / 22%); }
+.ficha__titulo { width: 100%; padding: 1rem 1rem .9rem; border-radius: 12px 12px 0 0; background: var(--tarjeta); text-align: center; }
+.ficha__cat { display: inline-block; margin-bottom: .25rem; color: var(--gris); text-decoration: none; font-size: .72rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; }
+.ficha h1 { margin: 0; color: var(--tinta); font-size: clamp(1.45rem, 6vw, 2.3rem); font-weight: 700; }
+.ficha__lugar { display: flex; align-items: center; justify-content: center; gap: .45rem; width: 100%; margin: -.9rem 0 0; padding: .8rem 1rem; border-radius: 0 0 12px 12px; background: #2b2d31; color: #fff; font-weight: 500; }
+
+.ficha__cuerpo { display: grid; gap: 1.2rem; padding-top: 1.2rem; }
+.ficha__datos { display: grid; gap: .1rem; list-style: none; margin: 0; padding: .3rem 1rem; border: 1px solid var(--linea); border-radius: var(--radio); }
+.ficha__datos li { display: flex; align-items: flex-start; gap: .8rem; padding: .7rem 0; border-bottom: 1px solid var(--linea); }
+.ficha__datos li:last-child { border-bottom: 0; }
+.ficha__datos .icono { width: 22px; height: 22px; margin-top: .1rem; color: var(--marca); }
+.ficha__datos span { display: grid; font-size: .9rem; color: var(--gris); }
+.ficha__datos strong { color: var(--tinta); text-transform: none; }
+
+.sinopsis p { font-size: .97rem; line-height: 1.7; max-width: 68ch; }
+.sinopsis .btn .icono { color: var(--marca); }
+
+/* ── Caja de compra ── */
+.compra { padding: 1.1rem; border-radius: var(--radio); background: #fff; border: 1.5px solid var(--linea); box-shadow: var(--sombra); }
+.compra h2 { margin-bottom: 1rem; }
+.paso { display: inline-grid; place-items: center; width: 22px; height: 22px; margin-right: .35rem; border-radius: 50%; background: var(--negro); color: #fff; font-size: .72rem; font-weight: 600; vertical-align: 1px; }
+.compra__sub { margin: .2rem 0 .7rem; font-weight: 500; font-size: .9rem; }
+.compra__nota { margin: .8rem 0 0; font-size: .8rem; color: var(--gris); text-align: center; }
+.funciones-lista { display: grid; gap: .4rem; list-style: none; margin: 0 0 1rem; padding: 0; }
+.funciones-lista li { display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border-radius: 10px; background: var(--tarjeta); font-size: .92rem; }
+.funciones-lista .icono { color: var(--marca); }
+.funciones-lista .estado { margin-left: auto; text-transform: none; }
+
+.opciones { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: .5rem; margin: 0 0 1.2rem; padding: 0; border: 0; min-width: 0; }
+.opciones legend { margin-bottom: .6rem; padding: 0; }
+.opciones--lista { grid-template-columns: 1fr; }
+.opciones .campo__error { grid-column: 1 / -1; }
+.opcion { position: relative; display: flex; align-items: center; gap: .6rem; min-height: 54px; padding: .6rem .8rem; border: 1.5px solid var(--linea); border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s, background-color .15s; touch-action: manipulation; }
+.opcion input { position: absolute; opacity: 0; pointer-events: none; }
+.opcion strong { display: block; font-size: .92rem; }
+.opcion small { display: block; color: var(--gris); font-size: .78rem; }
+.opcion b { margin-left: auto; color: var(--tinta); white-space: nowrap; }
+.opcion:has(input:checked) { border-color: var(--marca); background: var(--marca-claro); box-shadow: inset 0 0 0 1px var(--marca); }
+.opcion:has(input:checked) small[data-quedan] { color: var(--marca); }
+.opcion:has(input:focus-visible) { outline: 2px solid var(--marca); outline-offset: 2px; }
+.opcion--agotada, .opcion--sin-cupo { opacity: .45; cursor: not-allowed; background: var(--tarjeta); }
+.opcion--sin-cupo b { text-decoration: line-through; }
+
+.campo--cantidad { flex-direction: row; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.contador-cant { display: inline-grid; grid-template-columns: 48px 56px 48px; border: 1.5px solid var(--linea); border-radius: 12px; overflow: hidden; }
+.contador-cant button { border: 0; background: var(--tarjeta); color: var(--tinta); font-size: 1.4rem; cursor: pointer; touch-action: manipulation; }
+.campo .contador-cant input { min-height: 46px; border: 0; border-radius: 0; text-align: center; font-weight: 600; -moz-appearance: textfield; appearance: textfield; }
+.contador-cant input::-webkit-inner-spin-button, .contador-cant input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.resumen { margin: .2rem 0 1rem; padding: .85rem 1rem; border-radius: 12px; background: var(--tarjeta); }
+.resumen div { display: flex; justify-content: space-between; gap: 1rem; padding: .2rem 0; color: var(--gris); font-size: .9rem; }
+.resumen dd { margin: 0; color: var(--tinta); font-weight: 500; }
+.resumen__total { margin-top: .35rem; padding-top: .55rem !important; border-top: 1px dashed #cfd3d8; }
+.resumen__total dt { color: var(--tinta); font-weight: 600; }
+.resumen__total dd { font-size: 1.35rem; font-weight: 700; color: var(--marca); }
+
+/* Barra fija "Comprar" (solo celular y tablet) */
+.barra-compra {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .65rem 1rem max(.65rem, env(safe-area-inset-bottom)); background: #fff; border-top: 1px solid var(--linea);
+  box-shadow: 0 -6px 20px rgb(16 24 40 / 10%); transition: transform .25s ease;
+}
+.barra-compra small { display: block; font-size: .72rem; color: var(--gris); }
+.barra-compra strong { font-size: 1.05rem; }
+.barra-compra .btn { min-width: 46%; }
+.barra-compra--oculta { transform: translateY(110%); }
+
+/* ===== Tablet (desde 640px) ===== */
+@media (min-width: 640px) {
+  .portada { padding-top: 1.5rem; }
+  .portada__banner { grid-template-columns: 1fr auto; align-items: center; padding: 2rem; }
+  .bloque { padding-top: 2.4rem; }
+  .carrusel { grid-auto-columns: 28%; margin: 0; padding: 0 0 .4rem; scroll-padding: 0; }
+  .lista-eventos { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; }
+  .tarjeta__enlace { grid-template-columns: 150px minmax(0, 1fr); }
+  .tarjeta h3 { font-size: 1.15rem; }
+  .pasos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pasos li { flex-direction: column; }
+  .banner-org { grid-template-columns: 1fr auto; align-items: center; padding: 1.8rem 2rem; }
+  .banner-org .btn { width: auto; }
+  .filtros { grid-template-columns: minmax(0, 240px) minmax(0, 240px) auto; }
+  .filtros__limpiar { grid-column: auto; align-self: center; }
+  .ficha__datos { grid-template-columns: 1fr 1fr; column-gap: 1.2rem; }
+  .ficha__datos li:nth-last-child(2):nth-child(odd) { border-bottom: 0; }
+  .compra { padding: 1.5rem; }
+}
+/* ===== Compu (desde 1000px): afiche a la izquierda, compra a la derecha ===== */
+@media (min-width: 1000px) {
+  .carrusel { grid-auto-columns: calc((100% - 4 * .9rem) / 5); gap: .9rem; }
+  .ficha { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 2.5rem; align-items: start; padding-top: 2rem; }
+  .ficha__cabeza { position: sticky; top: 1.2rem; }
+  .ficha__afiche { width: 100%; }
+  .ficha__cuerpo { padding-top: 0; grid-template-columns: minmax(0, 1fr); }
+  .ficha__cuerpo > .compra { order: 2; }
+  .ficha__cuerpo > .sinopsis { order: 3; }
+  .ficha__titulo { text-align: left; }
+  .ficha h1 { font-size: 1.6rem; }
+  .ficha__lugar { justify-content: flex-start; }
+  .barra-compra { display: none; }
+  body:has(.barra-compra) .pie { padding-bottom: 0; }
+  body:has(.barra-compra) .toast { bottom: 1rem; }
+}
+
+/* En tarjetas y destacados el título ya está escrito al lado: el afiche de reemplazo va sin texto */
+.tarjeta__afiche .afiche--vacio span, .destacado .afiche--vacio span { display: none; }
+.afiche--vacio span { overflow-wrap: break-word; hyphens: auto; }

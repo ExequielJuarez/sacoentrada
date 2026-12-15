@@ -1,0 +1,40 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido" class="contenedor pagina">
+  <header class="pagina__cabeza">
+    <div><p class="etiqueta">Tu cuenta</p><h1>Mis entradas</h1></div>
+    <a class="btn btn--linea" href="/cartelera">Buscar más funciones</a>
+  </header>
+
+  <% if (!proximas.length && !pasadas.length) { %>
+    <div class="vacio">
+      <strong>Todavía no compraste entradas</strong>
+      <p>Cuando compres, tus entradas aparecen acá con su código para mostrar en la puerta.</p>
+      <a class="btn btn--primario" href="/cartelera">Ver la cartelera</a>
+    </div>
+  <% } %>
+
+  <% const fila = (c, pasada) => { %>
+    <li>
+      <a class="mi-entrada <%= pasada ? 'mi-entrada--pasada' : '' %>" href="/entradas/<%= c.codigo %>">
+        <span class="mi-entrada__cal"><strong><%= fechas.calendario(c.funcion.fecha).dia %></strong><%= fechas.calendario(c.funcion.fecha).mes %></span>
+        <span class="mi-entrada__info">
+          <strong><%= c.funcion.evento.titulo %></strong>
+          <small><%= fechas.dia(c.funcion.fecha) %> · <%= fechas.hora(c.funcion.fecha) %> h · <%= c.funcion.evento.lugar %></small>
+          <small><%= c.cantidad %> × <%= c.sector.nombre %><% if (c.estado === 'confirmada') { %> · <code><%= c.codigo %></code><% } %></small>
+        </span>
+        <% if (c.estado === 'pendiente') { %><span class="estado estado--pendiente">Falta pagar</span><% } else { %><span class="mi-entrada__ir" aria-hidden="true">→</span><% } %>
+      </a>
+    </li>
+  <% } %>
+
+  <% if (proximas.length) { %>
+    <h2 class="subtitulo">Próximas</h2>
+    <ul class="lista-entradas"><% proximas.forEach(c => fila(c, false)) %></ul>
+  <% } %>
+  <% if (pasadas.length) { %>
+    <h2 class="subtitulo">Ya fuiste</h2>
+    <ul class="lista-entradas"><% pasadas.forEach(c => fila(c, true)) %></ul>
+  <% } %>
+</main>
+<%- include('partials/footer') %>

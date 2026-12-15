@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido" class="acceso">
+  <section class="acceso__caja">
+    <p class="etiqueta">Bienvenido/a</p>
+    <h1>Ingresar</h1>
+    <p class="tenue">Entrá para comprar entradas, verlas en el celular o administrar tus eventos.</p>
+    <% if (errorGeneral) { %><div class="aviso aviso--error" role="alert"><%= errorGeneral %></div><% } %>
+    <form action="/ingresar" method="POST" novalidate>
+      <input type="hidden" name="volver" value="<%= volver %>">
+      <%- include('partials/campo', { nombre: 'email', etiqueta: 'Email', tipo: 'email', valor: datos.email || '', errores: {}, atributos: 'autocomplete="email" autocapitalize="none" spellcheck="false" required autofocus' }) %>
+      <%- include('partials/campo-clave', { nombre: 'password', etiqueta: 'Contraseña', errores: {}, atributos: 'autocomplete="current-password" required' }) %>
+      <label class="tilde"><input type="checkbox" name="recordar" value="1" <%= datos.recordar ? 'checked' : '' %>> <span>Mantener la sesión iniciada</span></label>
+      <button type="submit" class="btn btn--primario btn--bloque btn--grande">Entrar</button>
+    </form>
+    <p class="acceso__pie">¿No tenés cuenta? <a href="/registrarse<%= volver !== '/' ? '?volver=' + encodeURIComponent(volver) : '' %>">Creala gratis</a></p>
+  </section>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,25 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="contenido" class="contenedor pagina">
+  <header class="pagina__cabeza"><div><p class="etiqueta">Administración</p><h1>Usuarios</h1></div></header>
+  <%- include('../partials/panel-menu') %>
+  <section class="caja caja--sin-relleno">
+    <div class="tabla-scroll">
+      <table class="tabla">
+        <thead><tr><th>Nombre</th><th>Email</th><th>Tipo</th><th>Productora</th><th>Alta</th></tr></thead>
+        <tbody>
+          <% lista.forEach(u => { %>
+            <tr>
+              <td><strong><%= u.nombre %> <%= u.apellido %></strong></td>
+              <td><%= u.email %></td>
+              <td><span class="estado estado--<%= u.rol %>"><%= { cliente: 'Público', organizador: 'Organizador', admin: 'Admin' }[u.rol] %></span></td>
+              <td><%= u.productora || '—' %></td>
+              <td><%= fechas.dia(u.creado_en || u.creadoEn) %></td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

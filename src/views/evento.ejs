@@ -1,0 +1,115 @@
+<%- include('partials/head', { descripcion: evento.descripcion.slice(0, 155) }) %>
+<%- include('partials/header') %>
+<% const urlEvento = '/eventos/' + evento.slug; const vende = evento.funciones.length && !evento.agotado && !evento.vistaPrevia; %>
+<main id="contenido" class="evento-pag">
+  <% if (evento.vistaPrevia) { %>
+    <p class="banda-aviso">Vista previa: este evento está <strong><%= { pendiente: 'en revisión', pausado: 'pausado', rechazado: 'rechazado' }[evento.estado] %></strong> y el público todavía no lo ve.</p>
+  <% } %>
+  <div class="contenedor ficha">
+    <section class="ficha__cabeza">
+      <div class="ficha__afiche"><%- include('partials/afiche', { evento, carga: 'eager' }) %></div>
+      <div class="ficha__titulo">
+        <a class="ficha__cat" href="/cartelera?categoria=<%= evento.categoria %>"><%= evento.categoriaNombre %></a>
+        <h1><%= evento.titulo %></h1>
+      </div>
+      <p class="ficha__lugar"><%- include('partials/icono', { n: 'lugar' }) %><%= evento.lugar %></p>
+    </section>
+
+    <div class="ficha__cuerpo">
+      <ul class="ficha__datos">
+        <li><%- include('partials/icono', { n: 'lugar' }) %><span><strong><%= evento.lugar %></strong><%= evento.direccion ? evento.direccion + ' · ' : '' %><%= evento.ciudad %></span></li>
+        <% if (evento.funciones.length) { %><li><%- include('partials/icono', { n: 'calendario' }) %><span><strong><%= evento.funciones.length === 1 ? 'Función única' : evento.funciones.length + ' funciones' %></strong><%= fechas.dia(evento.funciones[0].fecha) %><%= evento.funciones.length > 1 ? ' al ' + fechas.dia(evento.funciones[evento.funciones.length - 1].fecha) : ' · ' + fechas.hora(evento.funciones[0].fecha) + ' h' %></span></li><% } %>
+        <% if (evento.duracionMin) { %><li><%- include('partials/icono', { n: 'reloj' }) %><span><strong>Duración</strong><%= evento.duracionMin %> minutos</span></li><% } %>
+        <li><%- include('partials/icono', { n: 'edad' }) %><span><strong>Edad</strong><%= evento.edadMinima ? 'Mayores de ' + evento.edadMinima + ' años' : 'Apto todo público' %></span></li>
+        <% if (evento.desde !== null) { %><li><%- include('partials/icono', { n: 'precio' }) %><span><strong>Entradas</strong><%= evento.precioTexto %><%= sitio.cargoServicio && evento.precioTexto !== 'Gratis' ? ' + cargo por servicio' : '' %></span></li><% } %>
+      </ul>
+
+      <section class="compra" id="comprar" aria-labelledby="tituloCompra">
+        <h2 id="tituloCompra">Comprá tus entradas</h2>
+        <% if (!evento.funciones.length) { %>
+          <p class="aviso">No hay funciones a la venta por ahora.</p>
+        <% } else if (evento.agotado) { %>
+          <p class="aviso aviso--error">Entradas agotadas para todas las funciones.</p>
+        <% } else if (!usuarioLocal) { %>
+          <ul class="funciones-lista">
+            <% evento.funciones.forEach(f => { %><li><%- include('partials/icono', { n: 'calendario' }) %><span><strong><%= fechas.dia(f.fecha) %></strong> · <%= fechas.hora(f.fecha) %> h</span><% if (!f.disponibles) { %><span class="estado estado--rechazado">Agotado</span><% } %></li><% }) %>
+          </ul>
+          <p class="tenue">Para comprar necesitás una cuenta: así tus entradas quedan guardadas.</p>
+          <a class="btn btn--primario btn--bloque btn--grande" href="/ingresar?volver=<%= encodeURIComponent(urlEvento + '#comprar') %>">Ingresar para comprar</a>
+          <a class="btn btn--linea btn--bloque" href="/registrarse?volver=<%= encodeURIComponent(urlEvento + '#comprar') %>">Crear cuenta gratis</a>
+        <% } else if (evento.vistaPrevia) { %>
+          <p class="aviso">La venta se habilita cuando el evento esté publicado.</p>
+        <% } else { %>
+          <% if (error) { %><div class="aviso aviso--error" role="alert"><%= error %></div><% } %>
+          <form method="POST" action="<%= urlEvento %>/comprar" novalidate data-compra>
+            <fieldset class="opciones <%= errores.funcion ? 'campo--error' : '' %>">
+              <legend><span class="paso">1</span> Elegí la fecha</legend>
+              <% evento.funciones.forEach(f => { const sel = String(datos.funcion || '') === String(f.id) || (!datos.funcion && evento.funciones.length === 1); %>
+                <label class="opcion <%= !f.disponibles ? 'opcion--agotada' : '' %>">
+                  <input type="radio" name="funcion" value="<%= f.id %>" <%= sel ? 'checked' : '' %> <%= !f.disponibles ? 'disabled' : '' %> required>
+                  <span><strong><%= fechas.dia(f.fecha) %></strong><small><%= fechas.hora(f.fecha) %> h<%= !f.disponibles ? ' · Agotado' : '' %></small></span>
+                </label>
+              <% }) %>
+              <% if (errores.funcion) { %><span class="campo__error"><%= errores.funcion.msg %></span><% } %>
+            </fieldset>
+
+            <fieldset class="opciones opciones--lista <%= errores.sector ? 'campo--error' : '' %>">
+              <legend><span class="paso">2</span> Elegí la ubicación</legend>
+              <% evento.sectores.forEach(s => { %>
+                <label class="opcion opcion--sector" data-sector="<%= s.id %>">
+                  <input type="radio" name="sector" value="<%= s.id %>" <%= String(datos.sector || '') === String(s.id) || evento.sectores.length === 1 ? 'checked' : '' %> required>
+                  <span><strong><%= s.nombre %></strong><small data-quedan></small></span>
+                  <b><%= formatoPesos(s.precio) %></b>
+                </label>
+              <% }) %>
+              <% if (errores.sector) { %><span class="campo__error"><%= errores.sector.msg %></span><% } %>
+            </fieldset>
+
+            <div class="campo campo--cantidad <%= errores.cantidad ? 'campo--error' : '' %>">
+              <label for="c-cantidad"><span class="paso">3</span> Cantidad</label>
+              <div class="contador-cant">
+                <button type="button" data-cant="-1" aria-label="Una entrada menos">−</button>
+                <input id="c-cantidad" type="number" name="cantidad" min="1" max="<%= sitio.maxEntradas %>" value="<%= datos.cantidad || 1 %>" inputmode="numeric">
+                <button type="button" data-cant="1" aria-label="Una entrada más">+</button>
+              </div>
+              <% if (errores.cantidad) { %><span class="campo__error"><%= errores.cantidad.msg %></span><% } %>
+            </div>
+
+            <p class="compra__sub"><span class="paso">4</span> ¿A nombre de quién?</p>
+            <div class="form-grilla--2">
+              <%- include('partials/campo', { nombre: 'nombre', etiqueta: 'Nombre y apellido', valor: datos.nombre, errores, atributos: 'autocomplete="name" required maxlength="90"' }) %>
+              <%- include('partials/campo', { nombre: 'dni', etiqueta: 'DNI', valor: datos.dni, errores, atributos: 'inputmode="numeric" autocomplete="off" required maxlength="10"', ayuda: 'Se pide en la puerta' }) %>
+            </div>
+
+            <dl class="resumen">
+              <div><dt>Entradas</dt><dd data-subtotal>—</dd></div>
+              <% if (sitio.cargoServicio) { %><div><dt>Cargo por servicio (<%= sitio.cargoServicio %>%)</dt><dd data-cargo>—</dd></div><% } %>
+              <div class="resumen__total"><dt>Total</dt><dd data-total>—</dd></div>
+            </dl>
+            <button class="btn btn--primario btn--bloque btn--grande" type="submit"><%= evento.precioTexto === 'Gratis' ? 'Confirmar entradas' : 'Ir a pagar' %></button>
+            <% if (evento.precioTexto !== 'Gratis') { %><p class="compra__nota">Pagás con <strong>Mercado Pago</strong> (tarjeta, débito o dinero en cuenta). Te guardamos el lugar <%= minutosPagar %> minutos y, cuando se aprueba, la entrada aparece en <a href="/mis-entradas">Mis entradas</a>.</p><% } %>
+          </form>
+          <script type="application/json" id="datosCompra"><%- JSON.stringify({ disponibles: evento.disponibles, precios: Object.fromEntries(evento.sectores.map(s => [s.id, Number(s.precio)])), cargo: sitio.cargoServicio, max: sitio.maxEntradas }).replace(/</g, '\\u003c') %></script>
+        <% } %>
+      </section>
+
+      <section class="sinopsis" aria-labelledby="tituloSinopsis">
+        <h2 id="tituloSinopsis">Sobre el evento</h2>
+        <% evento.descripcion.split(/\n\s*\n/).forEach(p => { %><p><%= p %></p><% }) %>
+        <% if (evento.organizador) { %><p class="tenue">Organiza: <strong><%= evento.organizador.productora || evento.organizador.nombre %></strong></p><% } %>
+        <% if (evento.direccion) { %>
+          <a class="btn btn--linea" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent(evento.lugar + ', ' + evento.direccion + ', ' + evento.ciudad) %>" target="_blank" rel="noopener"><%- include('partials/icono', { n: 'lugar' }) %> Cómo llegar</a>
+        <% } %>
+      </section>
+    </div>
+  </div>
+
+  <% if (vende) { %>
+    <%# Barra fija abajo en el celular: siempre a mano el botón de compra %>
+    <div class="barra-compra" data-barra-compra>
+      <span><small>Entradas</small><strong><%= evento.precioTexto %></strong></span>
+      <a class="btn btn--primario" href="#comprar">Comprar</a>
+    </div>
+  <% } %>
+</main>
+<%- include('partials/footer', { scripts: 'evento' }) %>

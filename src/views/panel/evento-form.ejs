@@ -1,0 +1,92 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="contenido" class="contenedor pagina pagina--media">
+  <header class="pagina__cabeza">
+    <div><p class="etiqueta">Panel del organizador</p><h1><%= titulo %></h1></div>
+  </header>
+  <%- include('../partials/panel-menu') %>
+  <% if (Object.keys(errores).length || errorImagen) { %><div class="aviso aviso--error" role="alert">Revisá los datos marcados en rojo.</div><% } %>
+  <% if (modo === 'nuevo' && !esAdmin(usuarioLocal)) { %><p class="aviso">Antes de aparecer en la cartelera revisamos el evento. Te avisamos en tu panel cuando esté publicado.</p><% } %>
+
+  <form method="POST" enctype="multipart/form-data" action="<%= modo === 'editar' ? '/panel/eventos/' + datos.id + '?_method=PUT' : '/panel/eventos' %>" novalidate data-form-evento>
+    <section class="caja">
+      <h2>1. El evento</h2>
+      <%- include('../partials/campo', { nombre: 'titulo', etiqueta: 'Nombre de la obra o el show', valor: datos.titulo, errores, atributos: 'required maxlength="120"' + (modo === 'nuevo' ? ' autofocus' : '') }) %>
+      <div class="form-grilla--3">
+        <div class="campo <%= errores.categoria ? 'campo--error' : '' %>">
+          <label for="c-categoria">Categoría</label>
+          <select id="c-categoria" name="categoria" required>
+            <option value="">Elegí…</option>
+            <% categorias.LISTA.forEach(c => { %><option value="<%= c.clave %>" <%= datos.categoria === c.clave ? 'selected' : '' %>><%= c.nombre %></option><% }) %>
+          </select>
+          <% if (errores.categoria) { %><span class="campo__error"><%= errores.categoria.msg %></span><% } %>
+        </div>
+        <%- include('../partials/campo', { nombre: 'duracionMin', etiqueta: 'Duración (min)', tipo: 'number', valor: datos.duracionMin, errores, atributos: 'min="1" max="600" inputmode="numeric"' }) %>
+        <%- include('../partials/campo', { nombre: 'edadMinima', etiqueta: 'Edad mínima', tipo: 'number', valor: datos.edadMinima, errores, ayuda: 'Vacío = apto todo público', atributos: 'min="0" max="21" inputmode="numeric"' }) %>
+      </div>
+      <%- include('../partials/campo-area', { nombre: 'descripcion', etiqueta: 'Sinopsis', valor: datos.descripcion, errores, ayuda: 'Contá de qué se trata, elenco, dirección… Dejá una línea en blanco para separar párrafos.', atributos: 'required rows="7" maxlength="8000"' }) %>
+      <div class="campo <%= errorImagen ? 'campo--error' : '' %>">
+        <label for="c-imagen">Afiche (opcional)</label>
+        <div class="subir-afiche">
+          <div class="subir-afiche__vista" data-vista-afiche>
+            <% if (datos.imagen) { %><img src="<%= datos.imagen %>" alt="Afiche actual"><% } else { %><span>Vertical, tipo afiche</span><% } %>
+          </div>
+          <div>
+            <input id="c-imagen" type="file" name="imagen" accept="image/*" data-afiche>
+            <% if (errorImagen) { %><span class="campo__error"><%= errorImagen %></span><% } else { %><span class="campo__ayuda">JPG, PNG o la foto del celular: se achica sola. Recomendado 800 × 1200.</span><% } %>
+            <% if (datos.imagen) { %><label class="tilde"><input type="checkbox" name="quitarImagen" value="1"> <span>Quitar el afiche</span></label><% } %>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="caja">
+      <h2>2. Dónde</h2>
+      <%- include('../partials/campo', { nombre: 'lugar', etiqueta: 'Sala o teatro', valor: datos.lugar, errores, atributos: 'required maxlength="100"' }) %>
+      <div class="form-grilla--2">
+        <%- include('../partials/campo', { nombre: 'direccion', etiqueta: 'Dirección (opcional)', valor: datos.direccion, errores, atributos: 'maxlength="150" autocomplete="street-address"' }) %>
+        <%- include('../partials/campo', { nombre: 'ciudad', etiqueta: 'Ciudad', valor: datos.ciudad, errores, atributos: 'required maxlength="60" autocomplete="address-level2"' }) %>
+      </div>
+    </section>
+
+    <section class="caja <%= errores.funciones ? 'caja--error' : '' %>">
+      <h2>3. Fechas y horarios</h2>
+      <p class="tenue">Agregá una fila por cada función.</p>
+      <ul class="filas" data-filas="funciones">
+        <% (datos.funciones && datos.funciones.length ? datos.funciones : [{ valor: '' }]).forEach((f, i) => { %>
+          <li class="fila" data-fila>
+            <input type="hidden" name="funcion_id[]" value="<%= f.id || '' %>">
+            <div class="campo"><label>Función <span data-numero><%= i + 1 %></span></label><input type="datetime-local" name="funcion_fecha[]" value="<%= f.valor %>" required></div>
+            <button class="btn btn--linea btn--chico fila__quitar" type="button" data-quitar-fila aria-label="Quitar esta función">Quitar</button>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (errores.funciones) { %><p class="campo__error"><%= errores.funciones.msg %></p><% } %>
+      <button class="btn btn--linea" type="button" data-agregar-fila="funciones">+ Agregar otra fecha</button>
+    </section>
+
+    <section class="caja <%= errores.sectores ? 'caja--error' : '' %>">
+      <h2>4. Entradas</h2>
+      <p class="tenue">Cada tipo de entrada con su precio y cuántas hay <strong>por función</strong>. Precio 0 = gratis.</p>
+      <ul class="filas" data-filas="sectores">
+        <% (datos.sectores && datos.sectores.length ? datos.sectores : [{ nombre: '', precio: '', cupo: '' }]).forEach(s => { %>
+          <li class="fila fila--sector" data-fila>
+            <input type="hidden" name="sector_id[]" value="<%= s.id || '' %>">
+            <div class="campo"><label>Tipo de entrada</label><input type="text" name="sector_nombre[]" value="<%= s.nombre %>" placeholder="Platea, Pullman, General…" maxlength="60" required></div>
+            <div class="campo"><label>Precio ($)</label><input type="number" name="sector_precio[]" value="<%= s.precio %>" min="0" step="1" inputmode="numeric" required></div>
+            <div class="campo"><label>Cantidad</label><input type="number" name="sector_cupo[]" value="<%= s.cupo %>" min="1" step="1" inputmode="numeric" required></div>
+            <button class="btn btn--linea btn--chico fila__quitar" type="button" data-quitar-fila aria-label="Quitar este tipo de entrada">Quitar</button>
+          </li>
+        <% }) %>
+      </ul>
+      <% if (errores.sectores) { %><p class="campo__error"><%= errores.sectores.msg %></p><% } %>
+      <button class="btn btn--linea" type="button" data-agregar-fila="sectores">+ Agregar tipo de entrada</button>
+    </section>
+
+    <div class="form-acciones form-acciones--fijas">
+      <a class="btn btn--linea" href="/panel">Cancelar</a>
+      <button class="btn btn--primario btn--grande" type="submit"><%= modo === 'editar' ? 'Guardar cambios' : (esAdmin(usuarioLocal) ? 'Publicar evento' : 'Enviar a revisión') %></button>
+    </div>
+  </form>
+</main>
+<%- include('../partials/footer', { scripts: 'panel' }) %>

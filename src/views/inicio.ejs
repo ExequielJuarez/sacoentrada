@@ -1,0 +1,61 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<main id="contenido">
+  <section class="portada contenedor">
+    <div class="portada__banner">
+      <div>
+        <p class="portada__sobre">Teatro · Musicales · Shows</p>
+        <h1>Tu próxima función, a un toque</h1>
+        <p>Elegí la obra, la fecha y la ubicación. Tu entrada queda en el celular.</p>
+      </div>
+      <a class="btn btn--blanco" href="/cartelera">Ver cartelera</a>
+    </div>
+  </section>
+
+  <% if (destacados.length) { %>
+  <section class="contenedor bloque" aria-labelledby="tituloDestacados">
+    <header class="bloque__cabeza"><h2 id="tituloDestacados">Destacados</h2></header>
+    <div class="carrusel" tabindex="0" aria-label="Eventos destacados (deslizá para ver más)">
+      <% destacados.forEach(evento => { %>
+        <a class="destacado" href="/eventos/<%= evento.slug %>">
+          <%- include('partials/afiche', { evento }) %>
+          <span class="destacado__info">
+            <strong><%= evento.titulo %></strong>
+            <small><%= evento.proxima ? fechas.dia(evento.proxima) + ' · ' : '' %><%= evento.lugar %></small>
+          </span>
+        </a>
+      <% }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <section class="contenedor bloque" aria-labelledby="tituloProximos">
+    <header class="bloque__cabeza">
+      <h2 id="tituloProximos">Próximos eventos</h2>
+      <% if (proximos.length) { %><a class="bloque__ver" href="/cartelera">Ver todos <%- include('partials/icono', { n: 'flecha' }) %></a><% } %>
+    </header>
+    <% if (proximos.length) { %>
+      <div class="lista-eventos">
+        <% proximos.forEach(evento => { %><%- include('partials/tarjeta-evento', { evento }) %><% }) %>
+      </div>
+    <% } else { %>
+      <div class="vacio">
+        <%- include('partials/icono', { n: 'entrada' }) %>
+        <strong>Todavía no hay funciones publicadas</strong>
+        <p>Muy pronto vas a encontrar acá las obras, musicales y shows de tu ciudad.</p>
+        <a class="btn btn--primario" href="/publicar">¿Organizás un evento? Publicalo</a>
+      </div>
+    <% } %>
+  </section>
+
+  <section class="contenedor bloque">
+    <div class="banner-org">
+      <div>
+        <h2>¿Organizás un evento?</h2>
+        <p>Publicá tu obra o show, armá tus sectores y precios y seguí las ventas desde tu panel.</p>
+      </div>
+      <a class="btn btn--primario" href="/publicar">Publicá tu evento</a>
+    </div>
+  </section>
+</main>
+<%- include('partials/footer') %>

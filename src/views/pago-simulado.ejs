@@ -1,0 +1,24 @@
+<%- include('partials/head') %>
+<%- include('partials/header') %>
+<% const ev = compra.funcion.evento; %>
+<main id="contenido" class="contenedor pagina pagina--angosta">
+  <div class="pago-prueba">
+    <header>
+      <p class="etiqueta">Pago de prueba</p>
+      <h1>Simular el pago</h1>
+    </header>
+    <p class="pago-prueba__aviso">El sitio todavía no tiene cargadas las credenciales de Mercado Pago, así que <strong>no se cobra nada</strong>. Con ellas, esta pantalla se reemplaza por el pago real de Mercado Pago.</p>
+    <dl class="resumen resumen--caja">
+      <div><dt><%= ev.titulo %></dt><dd></dd></div>
+      <div><dt><%= compra.cantidad %> × <%= compra.sector.nombre %> · <%= fechas.dia(compra.funcion.fecha) %> <%= fechas.hora(compra.funcion.fecha) %> h</dt><dd><%= formatoPesos(compra.precioUnitario * compra.cantidad) %></dd></div>
+      <% if (Number(compra.cargoServicio)) { %><div><dt>Cargo por servicio</dt><dd><%= formatoPesos(compra.cargoServicio) %></dd></div><% } %>
+      <div class="resumen__total"><dt>Total</dt><dd><%= formatoPesos(compra.total) %></dd></div>
+    </dl>
+    <div class="pago-prueba__botones">
+      <form method="POST" action="/pagos/simulado/<%= compra.codigo %>"><input type="hidden" name="accion" value="aprobar"><button class="btn btn--mp btn--bloque btn--grande" type="submit">Aprobar pago</button></form>
+      <form method="POST" action="/pagos/simulado/<%= compra.codigo %>"><input type="hidden" name="accion" value="rechazar"><button class="btn btn--peligro-linea btn--bloque" type="submit">Rechazar pago</button></form>
+      <a class="btn btn--linea btn--bloque" href="/entradas/<%= compra.codigo %>">Pagar después</a>
+    </div>
+  </div>
+</main>
+<%- include('partials/footer') %>

@@ -1,0 +1,16 @@
+<%# Tarjeta horizontal: afiche a la izquierda, datos con íconos y barra "Comprar" abajo %>
+<article class="tarjeta">
+  <a class="tarjeta__enlace" href="/eventos/<%= evento.slug %>">
+    <div class="tarjeta__afiche"><%- include('afiche', { evento }) %></div>
+    <div class="tarjeta__cuerpo">
+      <span class="tarjeta__cat"><%= evento.categoriaNombre %></span>
+      <h3><%= evento.titulo %></h3>
+      <ul class="tarjeta__datos">
+        <% if (evento.proxima) { %><li><%- include('icono', { n: 'calendario' }) %><span><%= fechas.dia(evento.proxima) %> · <%= fechas.hora(evento.proxima) %> h<% if (evento.funciones.length > 1) { %> <em>+<%= evento.funciones.length - 1 %> <%= evento.funciones.length === 2 ? 'fecha' : 'fechas' %></em><% } %></span></li><% } %>
+        <li><%- include('icono', { n: 'lugar' }) %><span><%= evento.lugar %>, <%= evento.ciudad %></span></li>
+        <% if (evento.desde !== null) { %><li><%- include('icono', { n: 'precio' }) %><span><%= evento.precioTexto %></span></li><% } %>
+      </ul>
+    </div>
+    <span class="tarjeta__comprar">Comprar</span>
+  </a>
+</article>
