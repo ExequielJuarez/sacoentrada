@@ -5,6 +5,11 @@ const db = require("../model/database/models");
 const sitio = require("../helpers/sitio")();
 const { esAdmin } = require("../helpers/roles");
 const mp = require("../helpers/mercadopago");
+const path = require("path");
+const ejs = require("ejs");
+const correo = require("../helpers/correo");
+const fechas = require("../helpers/fechas");
+const formatoPesos = (n) => (Number(n) === 0 ? "Gratis" : "$" + Math.round(Number(n)).toLocaleString("es-AR"));
 
 // Minutos que se guarda el lugar mientras la persona paga
 const MINUTOS_PARA_PAGAR = 15;
@@ -75,6 +80,7 @@ async function comprar(usuario, eventoId, body) {
         { transaction: t }
       );
     });
+    if (compra.estado === "confirmada") avisarPorEmail(compra.id); // entradas gratis
     return { compra };
   } catch (e) {
     if (e.message === "SIN_CUPO") return { error: e.quedan > 1 ? `Solo quedan ${e.quedan} entradas en esa ubicación.` : e.quedan === 1 ? "Solo queda 1 entrada en esa ubicación." : "Esa ubicación se agotó para esa fecha." };
@@ -102,8 +108,9 @@ async function delUsuario(usuarioId) {
 // ¿Es quien compró? Con cuenta: su usuario. Sin cuenta: la compró en este navegador o tiene el link con la clave.
 function esComprador(c, usuario, invitado = {}) {
   if (usuario && c.usuarioId && c.usuarioId === usuario.id) return true;
+  if (invitado.clave && c.clave && invitado.clave === c.clave) return true; // link del email
   if (c.usuarioId) return false;
-  return (invitado.codigos || []).includes(c.codigo) || (Boolean(invitado.clave) && invitado.clave === c.clave);
+  return (invitado.codigos || []).includes(c.codigo);
 }
 
 // Una entrada: la ve quien la compró, el organizador del evento o el admin
@@ -128,6 +135,39 @@ async function asignarAUsuario(codigos, usuarioId) {
   const [n] = await db.Compra.update({ usuarioId }, { where: { codigo: codigos, usuarioId: null } });
   return n;
 }
+
+// ── Email con la entrada ───────────────────────────────────
+
+// Manda la entrada una sola vez (aunque Mercado Pago avise dos veces)
+async function enviarEntrada(compraId) {
+  const [, meta] = await db.sequelize.query("UPDATE compras SET email_enviado_en = NOW() WHERE id = ? AND estado = 'confirmada' AND email_enviado_en IS NULL", { replacements: [compraId] });
+  if (!(meta?.affectedRows > 0)) return false;
+  try {
+    const compra = await db.Compra.findByPk(compraId, { include: [...incluirTodo, { model: db.Usuario, as: "usuario", attributes: ["email"] }] });
+    const para = compra.email || compra.usuario?.email;
+    if (!para) return false;
+    const base = mp.config().sitioUrl || `http://localhost:${process.env.PORT || 3000}`;
+    const link = `${base}/entradas/${compra.codigo}?k=${compra.clave}`;
+    const html = await ejs.renderFile(path.join(__dirname, "../views/emails/entrada.ejs"), { compra, link, sitio, fechas, formatoPesos });
+    const ev = compra.funcion.evento;
+    const texto = [
+      `Tu compra está confirmada: ${ev.titulo}`,
+      `${fechas.dia(compra.funcion.fecha)} ${fechas.hora(compra.funcion.fecha)} h · ${ev.lugar}, ${ev.ciudad}`,
+      `${compra.cantidad} × ${compra.sector.nombre} · Total ${formatoPesos(compra.total)}`,
+      `Código para la puerta: ${compra.codigo} (a nombre de ${compra.nombre}, DNI ${compra.dni})`,
+      `Ver tu entrada: ${link}`,
+    ].join("\n");
+    await correo.enviar({ para, asunto: `Tu entrada para ${ev.titulo} · ${compra.codigo}`, html, texto });
+    return true;
+  } catch (e) {
+    // Si falló, se libera la marca para poder reintentar
+    await db.Compra.update({ emailEnviadoEn: null }, { where: { id: compraId } });
+    throw e;
+  }
+}
+
+// Se llama sin esperar: un problema con el correo no frena la compra
+const avisarPorEmail = (compraId) => enviarEntrada(compraId).catch((e) => console.error("❌ Email de la entrada:", e.message));
 
 // ── Pago ───────────────────────────────────────────────────
 
@@ -192,7 +232,10 @@ async function aplicarPago(compra, pago) {
       console.error(`⚠️  Pago ${pago.id} de ${compra.codigo}: monto ${pago.transaction_amount} menor al total ${compra.total}`);
       return compra;
     }
-    if (compra.estado !== "confirmada") await compra.update({ estado: "confirmada", mpPagoId: String(pago.id), pagadaEn: new Date(), venceEn: null });
+    if (compra.estado !== "confirmada") {
+      await compra.update({ estado: "confirmada", mpPagoId: String(pago.id), pagadaEn: new Date(), venceEn: null });
+      avisarPorEmail(compra.id);
+    }
   } else if (s === "in_process" || s === "pending" || s === "authorized") {
     // Mercado Pago lo está revisando: se guarda el lugar hasta 2 días más
     if (compra.estado === "pendiente") await compra.update({ mpPagoId: String(pago.id), venceEn: new Date(Date.now() + 2 * 24 * 3600 * 1000) });
@@ -228,4 +271,4 @@ async function vencerReservas() {
   return meta?.affectedRows || 0;
 }
 
-module.exports = { comprar, delUsuario, deInvitado, asignarAUsuario, esComprador, porCodigo, cargoPor, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };
+module.exports = { enviarEntrada, comprar, delUsuario, deInvitado, asignarAUsuario, esComprador, porCodigo, cargoPor, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };

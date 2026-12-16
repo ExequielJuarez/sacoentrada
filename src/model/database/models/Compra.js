@@ -23,6 +23,7 @@ module.exports = (sequelize, DataTypes) => {
       pagadaEn: DataTypes.DATE,
       email: DataTypes.STRING(120),
       clave: DataTypes.CHAR(24),
+      emailEnviadoEn: DataTypes.DATE,
     },
     { tableName: "compras", updatedAt: false }
   );

@@ -133,6 +133,7 @@ CREATE TABLE compras (
   pagada_en       DATETIME     NULL,
   email           VARCHAR(120) NULL COMMENT 'email de quien compró (con o sin cuenta)',
   clave           CHAR(24)     NULL COMMENT 'para ver la entrada sin cuenta (va en el link)',
+  email_enviado_en DATETIME    NULL COMMENT 'cuándo se mandó la entrada por email',
   creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_compras_codigo (codigo),

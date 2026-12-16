@@ -5,3 +5,4 @@ node_modules/
 # Afiches que suben los organizadores (son datos, no código)
 public/img/eventos/*
 !public/img/eventos/.gitkeep
+correos-prueba/
