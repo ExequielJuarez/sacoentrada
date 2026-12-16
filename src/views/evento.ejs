@@ -86,7 +86,7 @@
             <button class="btn btn--primario btn--bloque btn--grande" type="submit"><%= evento.precioTexto === 'Gratis' ? 'Confirmar entradas' : 'Ir a pagar' %></button>
             <% if (evento.precioTexto !== 'Gratis') { %><p class="compra__nota">Pagás con <strong>Mercado Pago</strong> (tarjeta, débito o dinero en cuenta). Te guardamos el lugar <%= minutosPagar %> minutos y, cuando se aprueba, la entrada aparece en <a href="/mis-entradas">Mis entradas</a>.</p><% } %>
           </form>
-          <script type="application/json" id="datosCompra"><%- JSON.stringify({ disponibles: evento.disponibles, precios: Object.fromEntries(evento.sectores.map(s => [s.id, Number(s.precio)])), fijo: sitio.comisionPorEntrada, tasa: tasaMP(), max: sitio.maxEntradas }).replace(/</g, '\\u003c') %></script>
+          <script type="application/json" id="datosCompra"><%- JSON.stringify({ disponibles: evento.disponibles, precios: Object.fromEntries(evento.sectores.map(s => [s.id, Number(s.precio)])), fijo: sitio.comisionPorEntrada, tasa: tasaComprador(), max: sitio.maxEntradas }).replace(/</g, '\\u003c') %></script>
         <% } %>
       </section>
 

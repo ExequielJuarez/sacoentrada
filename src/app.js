@@ -57,7 +57,7 @@ app.locals.fechas = fechas;
 app.locals.categorias = require("./helpers/categorias");
 app.locals.formatoPesos = (n) => (Number(n) === 0 ? "Gratis" : "$" + Math.round(Number(n)).toLocaleString("es-AR"));
 app.locals.calcularCargo = require("./helpers/cargos").calcular;
-app.locals.tasaMP = require("./helpers/cargos").tasaMP;
+app.locals.tasaComprador = require("./helpers/cargos").tasaComprador;
 app.locals.minutosPagar = require("./services/compraService").MINUTOS_PARA_PAGAR;
 Object.assign(app.locals, require("./helpers/roles"));
 

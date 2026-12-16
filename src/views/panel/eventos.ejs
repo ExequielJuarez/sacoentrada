@@ -31,7 +31,7 @@
     <div class="tarjetas-datos">
       <div><span>Eventos</span><strong><%= lista.length %></strong></div>
       <div><span>Entradas vendidas</span><strong><%= totales.entradas.toLocaleString('es-AR') %></strong></div>
-      <div><span>Recaudado</span><strong><%= formatoPesos(totales.recaudado).replace('Gratis', '$0') %></strong><small>lo que te llega (sin cargo por servicio)</small></div>
+      <div><span>Recaudado</span><strong><%= formatoPesos(totales.recaudado).replace('Gratis', '$0') %></strong><small>precio de las entradas, antes de la comisión de Mercado Pago</small></div>
     </div>
   <% } %>
 
