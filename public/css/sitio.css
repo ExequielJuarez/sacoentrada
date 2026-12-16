@@ -182,3 +182,7 @@
 /* En tarjetas y destacados el título ya está escrito al lado: el afiche de reemplazo va sin texto */
 .tarjeta__afiche .afiche--vacio span, .destacado .afiche--vacio span { display: none; }
 .afiche--vacio span { overflow-wrap: break-word; hyphens: auto; }
+
+/* Compra sin cuenta */
+.compra__cuenta { margin: 0 0 1rem; padding: .7rem .9rem; border-radius: 10px; background: var(--tarjeta); font-size: .9rem; color: var(--gris); }
+.compra__cuenta a { color: var(--marca); font-weight: 600; }

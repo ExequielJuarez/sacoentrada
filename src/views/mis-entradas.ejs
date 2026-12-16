@@ -6,6 +6,9 @@
     <a class="btn btn--linea" href="/cartelera">Buscar más funciones</a>
   </header>
 
+  <% if (locals.sinCuenta) { %>
+    <p class="aviso">Estas son las entradas que compraste sin cuenta en este navegador. <a href="/registrarse?volver=/mis-entradas">Creá tu cuenta</a> para no perderlas.</p>
+  <% } %>
   <% if (!proximas.length && !pasadas.length) { %>
     <div class="vacio">
       <strong>Todavía no compraste entradas</strong>

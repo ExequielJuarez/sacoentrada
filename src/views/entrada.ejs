@@ -47,6 +47,14 @@
     <% if (Number(compra.cargoServicio)) { %><div><dt>Cargo por servicio</dt><dd><%= formatoPesos(compra.cargoServicio) %></dd></div><% } %>
     <div class="resumen__total"><dt>Total</dt><dd><%= formatoPesos(compra.total) %></dd></div>
   </dl>
+  <% if (locals.linkPrivado) { %>
+    <section class="sin-cuenta">
+      <h2>Guardá tu entrada</h2>
+      <p>Compraste sin cuenta. Para volver a verla desde otro lado, guardá este link (o imprimila):</p>
+      <input class="sin-cuenta__link" type="text" value="<%= linkPrivado %>" readonly aria-label="Link de tu entrada" onclick="this.select()">
+      <p class="tenue">¿Preferís tenerla siempre a mano? <a href="/registrarse?volver=<%= encodeURIComponent('/mis-entradas') %>">Creá tu cuenta</a> desde este celular y la entrada queda guardada en ella.</p>
+    </section>
+  <% } %>
   <div class="acciones acciones--centro">
     <% if (pagada) { %><button class="btn btn--linea" type="button" data-imprimir>Imprimir / guardar PDF</button><% } %>
     <a class="btn btn--linea" href="/eventos/<%= ev.slug %>">Ver el evento</a>

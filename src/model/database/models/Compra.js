@@ -5,7 +5,7 @@ module.exports = (sequelize, DataTypes) => {
     {
       id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true },
       codigo: { type: DataTypes.STRING(16), allowNull: false, unique: true },
-      usuarioId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
+      usuarioId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: true }, // null = compró sin cuenta
       funcionId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
       sectorId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false },
       cantidad: { type: DataTypes.TINYINT.UNSIGNED, allowNull: false },
@@ -21,6 +21,8 @@ module.exports = (sequelize, DataTypes) => {
       mpLink: DataTypes.STRING(500),
       mpPagoId: DataTypes.STRING(30),
       pagadaEn: DataTypes.DATE,
+      email: DataTypes.STRING(120),
+      clave: DataTypes.CHAR(24),
     },
     { tableName: "compras", updatedAt: false }
   );

@@ -10,7 +10,10 @@ function destinoSeguro(url) {
 const datosSesion = (u) => ({ id: u.id, nombre: u.nombre, apellido: u.apellido, email: u.email, rol: u.rol });
 
 function iniciarSesion(req, res, usuario, { recordar = false, volver = "/", saludo } = {}) {
-  req.session.regenerate((err) => {
+  // Compras hechas sin cuenta en este navegador: pasan a la cuenta que ingresa
+  const invitadas = req.session.comprasInvitado || [];
+  const asignar = invitadas.length ? require("../services/compraService").asignarAUsuario(invitadas, usuario.id).catch((e) => console.error("❌ Asignar compras:", e.message)) : Promise.resolve();
+  asignar.then(() => req.session.regenerate((err) => {
     if (err) {
       req.session.flash = "No pudimos iniciar sesión, probá de nuevo.";
       return res.redirect("/");
@@ -19,7 +22,7 @@ function iniciarSesion(req, res, usuario, { recordar = false, volver = "/", salu
     if (recordar) req.session.cookie.maxAge = RECORDAR_MS;
     req.session.flash = saludo || `¡Hola, ${usuario.nombre}!`;
     req.session.save(() => res.redirect(destinoSeguro(volver)));
-  });
+  }));
 }
 
 module.exports = { destinoSeguro, datosSesion, iniciarSesion };

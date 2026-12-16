@@ -3,10 +3,23 @@ const eventos = require("../services/eventoService");
 const mp = require("../helpers/mercadopago");
 const noEncontrado = require("../helpers/noEncontrado");
 
-// Compra del usuario logueado (solo quien la hizo puede pagarla)
+// Datos para reconocer a quien compró sin cuenta: compras de este navegador o la clave del link (?k=)
+function invitado(req) {
+  return { codigos: req.session.comprasInvitado || [], clave: typeof req.query.k === "string" ? req.query.k : null };
+}
+
+// Recuerda en este navegador una compra sin cuenta
+function recordar(req, codigo) {
+  const lista = req.session.comprasInvitado || [];
+  if (!lista.includes(codigo)) req.session.comprasInvitado = [...lista, codigo].slice(-30);
+}
+
+// Compra de quien la hizo (solo esa persona puede pagarla)
 async function propia(req) {
-  const c = await compras.porCodigo(req.params.codigo, req.usuario);
-  return c && c.usuarioId === req.usuario.id ? c : null;
+  const c = await compras.porCodigo(req.params.codigo, req.usuario, invitado(req));
+  if (!c || !compras.esComprador(c, req.usuario, invitado(req))) return null;
+  if (!c.usuarioId) recordar(req, c.codigo);
+  return c;
 }
 
 // Lleva a pagar. Si Mercado Pago falla, la compra queda pendiente con el botón "Pagar"
@@ -31,17 +44,18 @@ module.exports = {
   async comprar(req, res) {
     const evento = await eventos.detalle(req.params.slug, req.usuario);
     if (!evento) return noEncontrado(req, res);
-    const r = await compras.comprar(req.usuario, evento.id, req.body);
+    const r = await compras.comprar(req.usuario || null, evento.id, req.body);
     if (r.errores || r.error) {
       // Se vuelve a mostrar el evento con lo que había elegido y el error
       const actualizado = await eventos.detalle(req.params.slug, req.usuario);
       return res.status(422).render("evento", { titulo: evento.titulo, estilo: "sitio", evento: actualizado, errores: r.errores || {}, error: r.error || "Revisá los datos marcados.", datos: req.body });
     }
+    if (!req.usuario) recordar(req, r.compra.codigo);
     if (r.compra.estado === "confirmada") {
       req.session.flash = "¡Listo! Ya tenés tus entradas";
       return res.redirect(`/entradas/${r.compra.codigo}`);
     }
-    const compra = await compras.porCodigo(r.compra.codigo, req.usuario);
+    const compra = await compras.porCodigo(r.compra.codigo, req.usuario, invitado(req));
     return irAPagar(req, res, compra);
   },
 
@@ -97,19 +111,33 @@ module.exports = {
   },
 
   async misEntradas(req, res) {
+    if (!req.usuario) {
+      // Sin cuenta: se muestran las compras hechas en este navegador
+      const codigos = req.session.comprasInvitado || [];
+      if (!codigos.length) {
+        req.session.flash = "Ingresá a tu cuenta para ver tus entradas.";
+        return res.redirect("/ingresar?volver=/mis-entradas");
+      }
+      const { proximas, pasadas } = await compras.deInvitado(codigos);
+      return res.render("mis-entradas", { titulo: "Mis entradas", estilo: "cuenta", seccion: "entradas", proximas, pasadas, sinCuenta: true });
+    }
     const { proximas, pasadas } = await compras.delUsuario(req.usuario.id);
-    res.render("mis-entradas", { titulo: "Mis entradas", estilo: "cuenta", seccion: "entradas", proximas, pasadas });
+    res.render("mis-entradas", { titulo: "Mis entradas", estilo: "cuenta", seccion: "entradas", proximas, pasadas, sinCuenta: false });
   },
 
   async entrada(req, res) {
-    const compra = await compras.porCodigo(req.params.codigo, req.usuario);
+    const compra = await compras.porCodigo(req.params.codigo, req.usuario, invitado(req));
     if (!compra) return noEncontrado(req, res);
+    const deInvitado = !compra.usuarioId && compras.esComprador(compra, req.usuario, invitado(req));
+    if (deInvitado) recordar(req, compra.codigo);
     res.render("entrada", {
       titulo: compra.estado === "confirmada" ? `Entrada ${compra.codigo}` : "Tu compra",
       estilo: "cuenta",
       seccion: "entradas",
       compra,
-      porPagar: compras.pendienteVigente(compra) && compra.usuarioId === req.usuario.id,
+      porPagar: compras.pendienteVigente(compra) && compras.esComprador(compra, req.usuario, invitado(req)),
+      // Link para volver a ver la entrada sin cuenta (desde otro celular o más adelante)
+      linkPrivado: deInvitado ? `${req.protocol}://${req.get("host")}/entradas/${compra.codigo}?k=${compra.clave}` : null,
     });
   },
 };

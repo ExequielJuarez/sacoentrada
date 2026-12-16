@@ -7,6 +7,7 @@ const compra = require("../controllers/compraController");
 const mercadopago = require("../controllers/mercadopagoController");
 const soloInvitados = require("../middlewares/soloInvitados");
 const soloLogueados = require("../middlewares/soloLogueados");
+const usuarioOpcional = require("../middlewares/usuarioOpcional");
 const limitarIntentos = require("../middlewares/limitarIntentos");
 
 const frenoLogin = limitarIntentos({ nombre: "login", max: 15, ventanaMs: 15 * 60 * 1000 });
@@ -18,14 +19,15 @@ router.get("/cartelera", sitio.cartelera);
 router.get("/eventos/:slug", sitio.evento);
 router.get("/publicar", sitio.publicar);
 
-// ── Compra (hay que tener cuenta) ──────────────────────────
-router.post("/eventos/:slug/comprar", soloLogueados, compra.comprar);
-router.get("/mis-entradas", soloLogueados, compra.misEntradas);
-router.get("/entradas/:codigo", soloLogueados, compra.entrada);
-router.post("/entradas/:codigo/pagar", soloLogueados, compra.pagar);
-router.get("/entradas/:codigo/vuelta", soloLogueados, compra.vuelta);
-router.get("/pagos/simulado/:codigo", soloLogueados, compra.simulado);
-router.post("/pagos/simulado/:codigo", soloLogueados, compra.simularPago);
+// ── Compra (con cuenta o sin cuenta) ───────────────────────
+const frenoCompra = limitarIntentos({ nombre: "compra", max: 30, ventanaMs: 15 * 60 * 1000 });
+router.post("/eventos/:slug/comprar", frenoCompra, usuarioOpcional, compra.comprar);
+router.get("/mis-entradas", usuarioOpcional, compra.misEntradas);
+router.get("/entradas/:codigo", usuarioOpcional, compra.entrada);
+router.post("/entradas/:codigo/pagar", usuarioOpcional, compra.pagar);
+router.get("/entradas/:codigo/vuelta", usuarioOpcional, compra.vuelta);
+router.get("/pagos/simulado/:codigo", usuarioOpcional, compra.simulado);
+router.post("/pagos/simulado/:codigo", usuarioOpcional, compra.simularPago);
 
 // ── Avisos de Mercado Pago (los manda Mercado Pago, sin sesión) ──
 router.post("/pagos/mercadopago/aviso", mercadopago.aviso);

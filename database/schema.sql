@@ -115,7 +115,7 @@ CREATE TABLE sectores (
 CREATE TABLE compras (
   id              INT UNSIGNED NOT NULL AUTO_INCREMENT,
   codigo          VARCHAR(16)  NOT NULL,
-  usuario_id      INT UNSIGNED NOT NULL,
+  usuario_id      INT UNSIGNED NULL COMMENT 'NULL = compró sin cuenta',
   funcion_id      INT UNSIGNED NOT NULL,
   sector_id       INT UNSIGNED NOT NULL,
   cantidad        TINYINT UNSIGNED NOT NULL,
@@ -131,6 +131,8 @@ CREATE TABLE compras (
   mp_link         VARCHAR(500) NULL COMMENT 'link de pago de Mercado Pago',
   mp_pago_id      VARCHAR(30)  NULL,
   pagada_en       DATETIME     NULL,
+  email           VARCHAR(120) NULL COMMENT 'email de quien compró (con o sin cuenta)',
+  clave           CHAR(24)     NULL COMMENT 'para ver la entrada sin cuenta (va en el link)',
   creado_en       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_compras_codigo (codigo),

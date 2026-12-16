@@ -14,6 +14,8 @@ const COLUMNAS = {
     mp_link: "VARCHAR(500) NULL COMMENT 'link de pago de Mercado Pago'",
     mp_pago_id: "VARCHAR(30) NULL",
     pagada_en: "DATETIME NULL",
+    email: "VARCHAR(120) NULL COMMENT 'email de quien compró (con o sin cuenta)'",
+    clave: "CHAR(24) NULL COMMENT 'para ver la entrada sin cuenta (va en el link)'",
   },
 };
 
@@ -32,6 +34,9 @@ async function aplicar(sequelize) {
   // Estados de pago de las compras (las que ya estaban siguen como 'confirmada')
   const [col] = await sequelize.query("SELECT COLUMN_TYPE AS t FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'compras' AND COLUMN_NAME = 'estado'", { type: QueryTypes.SELECT });
   if (col && !String(col.t).includes("pendiente")) await sequelize.query(`ALTER TABLE compras MODIFY estado ${ESTADOS_COMPRA}`);
+  // Se puede comprar sin cuenta: usuario_id pasa a ser opcional
+  const [usu] = await sequelize.query("SELECT IS_NULLABLE AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'compras' AND COLUMN_NAME = 'usuario_id'", { type: QueryTypes.SELECT });
+  if (usu && usu.n === "NO") await sequelize.query("ALTER TABLE compras MODIFY usuario_id INT UNSIGNED NULL COMMENT 'NULL = compró sin cuenta'");
 }
 
 module.exports = { aplicar };

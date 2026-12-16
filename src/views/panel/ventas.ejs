@@ -41,7 +41,7 @@
           <% compras.forEach(c => { %>
             <tr class="<%= c.estado !== 'confirmada' && c.estado !== 'pendiente' ? 'tachado' : '' %>">
               <td><code><%= c.codigo %></code></td>
-              <td><strong><%= c.nombre %></strong><small class="tenue"><%= c.usuario ? c.usuario.email : '' %></small></td>
+              <td><strong><%= c.nombre %></strong><small class="tenue"><%= c.email || (c.usuario ? c.usuario.email : '') %></small></td>
               <td><%= c.dni %></td>
               <td><%= fechas.dia(c.funcion.fecha) %> <%= fechas.hora(c.funcion.fecha) %></td>
               <td><%= c.sector.nombre %></td>

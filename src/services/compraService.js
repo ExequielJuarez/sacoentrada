@@ -18,12 +18,14 @@ const nuevoCodigo = () => "SE-" + Array.from(crypto.randomBytes(8), (b) => LETRA
 const redondear = (n) => Math.round(n * 100) / 100;
 const cargoPor = (precio) => redondear((precio * sitio.cargoServicio) / 100);
 
+// usuario = null cuando compra sin cuenta (en ese caso el email es obligatorio)
 async function comprar(usuario, eventoId, body) {
   const funcionId = Number(body.funcion);
   const sectorId = Number(body.sector);
   const cantidad = Number(body.cantidad);
   const nombre = String(body.nombre || "").trim().slice(0, 90);
   const dni = String(body.dni || "").replace(/\D/g, "");
+  const email = usuario ? usuario.email : String(body.email || "").trim().toLowerCase().slice(0, 120);
 
   const errores = {};
   if (!funcionId) errores.funcion = { msg: "Elegí una fecha" };
@@ -31,6 +33,7 @@ async function comprar(usuario, eventoId, body) {
   if (!Number.isInteger(cantidad) || cantidad < 1 || cantidad > sitio.maxEntradas) errores.cantidad = { msg: `Podés comprar de 1 a ${sitio.maxEntradas} entradas` };
   if (nombre.length < 3) errores.nombre = { msg: "Escribí nombre y apellido" };
   if (!/^\d{7,9}$/.test(dni)) errores.dni = { msg: "Revisá el DNI (solo números)" };
+  if (!usuario && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) errores.email = { msg: "Escribí un email válido" };
   if (Object.keys(errores).length) return { errores };
 
   try {
@@ -53,7 +56,9 @@ async function comprar(usuario, eventoId, body) {
       return db.Compra.create(
         {
           codigo: nuevoCodigo(),
-          usuarioId: usuario.id,
+          usuarioId: usuario ? usuario.id : null,
+          email,
+          clave: crypto.randomBytes(12).toString("hex"),
           funcionId,
           sectorId,
           cantidad,
@@ -94,12 +99,34 @@ async function delUsuario(usuarioId) {
   };
 }
 
+// ¿Es quien compró? Con cuenta: su usuario. Sin cuenta: la compró en este navegador o tiene el link con la clave.
+function esComprador(c, usuario, invitado = {}) {
+  if (usuario && c.usuarioId && c.usuarioId === usuario.id) return true;
+  if (c.usuarioId) return false;
+  return (invitado.codigos || []).includes(c.codigo) || (Boolean(invitado.clave) && invitado.clave === c.clave);
+}
+
 // Una entrada: la ve quien la compró, el organizador del evento o el admin
-async function porCodigo(codigo, usuario) {
+async function porCodigo(codigo, usuario, invitado) {
   const c = await db.Compra.findOne({ where: { codigo: String(codigo || "").toUpperCase() }, include: incluirTodo });
   if (!c) return null;
-  const puede = c.usuarioId === usuario.id || esAdmin(usuario) || c.funcion.evento.organizadorId === usuario.id;
+  const puede = esComprador(c, usuario, invitado) || (usuario && (esAdmin(usuario) || c.funcion.evento.organizadorId === usuario.id));
   return puede ? c : null;
+}
+
+// Compras hechas sin cuenta en este navegador
+async function deInvitado(codigos) {
+  if (!codigos || !codigos.length) return { proximas: [], pasadas: [] };
+  const compras = await db.Compra.findAll({ where: { codigo: codigos, usuarioId: null, estado: ["confirmada", "pendiente"] }, include: incluirTodo, order: [[{ model: db.Funcion, as: "funcion" }, "fecha", "ASC"]] });
+  const ahora = new Date();
+  return { proximas: compras.filter((c) => new Date(c.funcion.fecha) > ahora), pasadas: compras.filter((c) => new Date(c.funcion.fecha) <= ahora).reverse() };
+}
+
+// Al crear cuenta o ingresar, las compras sin cuenta de este navegador pasan a su cuenta
+async function asignarAUsuario(codigos, usuarioId) {
+  if (!codigos || !codigos.length) return 0;
+  const [n] = await db.Compra.update({ usuarioId }, { where: { codigo: codigos, usuarioId: null } });
+  return n;
 }
 
 // ── Pago ───────────────────────────────────────────────────
@@ -115,7 +142,7 @@ async function linkDePago(compra) {
   const organizador = await db.Usuario.scope("conMP").findByPk(evento.organizadorId);
   const token = await mp.tokenDe(organizador);
   const { sitioUrl, prueba } = mp.config();
-  const usuario = await db.Usuario.findByPk(compra.usuarioId);
+  const usuario = compra.usuarioId ? await db.Usuario.findByPk(compra.usuarioId) : null;
   const cargo = Number(compra.cargoServicio);
   const items = [
     {
@@ -130,12 +157,12 @@ async function linkDePago(compra) {
   ];
   if (cargo > 0) items.push({ id: "cargo-servicio", title: "Cargo por servicio", quantity: 1, unit_price: cargo, currency_id: "ARS" });
 
-  const vuelta = `${sitioUrl}/entradas/${compra.codigo}/vuelta`;
+  const vuelta = `${sitioUrl}/entradas/${compra.codigo}/vuelta?k=${compra.clave}`;
   const pref = await mp.crearPreferencia(
     token,
     {
       items,
-      payer: { email: usuario.email, name: usuario.nombre, surname: usuario.apellido || undefined },
+      payer: usuario ? { email: usuario.email, name: usuario.nombre, surname: usuario.apellido || undefined } : { email: compra.email || undefined },
       external_reference: compra.codigo,
       // Tu comisión: sale del pago y va a la cuenta del sitio; el resto, al organizador
       marketplace_fee: cargo,
@@ -201,4 +228,4 @@ async function vencerReservas() {
   return meta?.affectedRows || 0;
 }
 
-module.exports = { comprar, delUsuario, porCodigo, cargoPor, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };
+module.exports = { comprar, delUsuario, deInvitado, asignarAUsuario, esComprador, porCodigo, cargoPor, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };

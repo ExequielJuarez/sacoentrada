@@ -30,17 +30,11 @@
           <p class="aviso">No hay funciones a la venta por ahora.</p>
         <% } else if (evento.agotado) { %>
           <p class="aviso aviso--error">Entradas agotadas para todas las funciones.</p>
-        <% } else if (!usuarioLocal) { %>
-          <ul class="funciones-lista">
-            <% evento.funciones.forEach(f => { %><li><%- include('partials/icono', { n: 'calendario' }) %><span><strong><%= fechas.dia(f.fecha) %></strong> · <%= fechas.hora(f.fecha) %> h</span><% if (!f.disponibles) { %><span class="estado estado--rechazado">Agotado</span><% } %></li><% }) %>
-          </ul>
-          <p class="tenue">Para comprar necesitás una cuenta: así tus entradas quedan guardadas.</p>
-          <a class="btn btn--primario btn--bloque btn--grande" href="/ingresar?volver=<%= encodeURIComponent(urlEvento + '#comprar') %>">Ingresar para comprar</a>
-          <a class="btn btn--linea btn--bloque" href="/registrarse?volver=<%= encodeURIComponent(urlEvento + '#comprar') %>">Crear cuenta gratis</a>
         <% } else if (evento.vistaPrevia) { %>
           <p class="aviso">La venta se habilita cuando el evento esté publicado.</p>
         <% } else { %>
           <% if (error) { %><div class="aviso aviso--error" role="alert"><%= error %></div><% } %>
+          <% if (!usuarioLocal) { %><p class="compra__cuenta">No hace falta cuenta. ¿Ya tenés una? <a href="/ingresar?volver=<%= encodeURIComponent(urlEvento + '#comprar') %>">Ingresá</a></p><% } %>
           <form method="POST" action="<%= urlEvento %>/comprar" novalidate data-compra>
             <fieldset class="opciones <%= errores.funcion ? 'campo--error' : '' %>">
               <legend><span class="paso">1</span> Elegí la fecha</legend>
@@ -80,6 +74,9 @@
               <%- include('partials/campo', { nombre: 'nombre', etiqueta: 'Nombre y apellido', valor: datos.nombre, errores, atributos: 'autocomplete="name" required maxlength="90"' }) %>
               <%- include('partials/campo', { nombre: 'dni', etiqueta: 'DNI', valor: datos.dni, errores, atributos: 'inputmode="numeric" autocomplete="off" required maxlength="10"', ayuda: 'Se pide en la puerta' }) %>
             </div>
+            <% if (!usuarioLocal) { %>
+              <%- include('partials/campo', { nombre: 'email', tipo: 'email', etiqueta: 'Tu email', valor: datos.email, errores, atributos: 'autocomplete="email" inputmode="email" required maxlength="120"', ayuda: 'Para el comprobante de Mercado Pago' }) %>
+            <% } %>
 
             <dl class="resumen">
               <div><dt>Entradas</dt><dd data-subtotal>—</dd></div>
