@@ -21,7 +21,7 @@
         <% if (evento.funciones.length) { %><li><%- include('partials/icono', { n: 'calendario' }) %><span><strong><%= evento.funciones.length === 1 ? 'Función única' : evento.funciones.length + ' funciones' %></strong><%= fechas.dia(evento.funciones[0].fecha) %><%= evento.funciones.length > 1 ? ' al ' + fechas.dia(evento.funciones[evento.funciones.length - 1].fecha) : ' · ' + fechas.hora(evento.funciones[0].fecha) + ' h' %></span></li><% } %>
         <% if (evento.duracionMin) { %><li><%- include('partials/icono', { n: 'reloj' }) %><span><strong>Duración</strong><%= evento.duracionMin %> minutos</span></li><% } %>
         <li><%- include('partials/icono', { n: 'edad' }) %><span><strong>Edad</strong><%= evento.edadMinima ? 'Mayores de ' + evento.edadMinima + ' años' : 'Apto todo público' %></span></li>
-        <% if (evento.desde !== null) { %><li><%- include('partials/icono', { n: 'precio' }) %><span><strong>Entradas</strong><%= evento.precioTexto %><%= sitio.cargoServicio && evento.precioTexto !== 'Gratis' ? ' + cargo por servicio' : '' %></span></li><% } %>
+        <% if (evento.desde !== null) { %><li><%- include('partials/icono', { n: 'precio' }) %><span><strong>Entradas</strong><%= evento.precioTexto %><%= evento.precioTexto !== 'Gratis' ? ' + cargo por servicio' : '' %></span></li><% } %>
       </ul>
 
       <section class="compra" id="comprar" aria-labelledby="tituloCompra">
@@ -80,13 +80,13 @@
 
             <dl class="resumen">
               <div><dt>Entradas</dt><dd data-subtotal>—</dd></div>
-              <% if (sitio.cargoServicio) { %><div><dt>Cargo por servicio (<%= sitio.cargoServicio %>%)</dt><dd data-cargo>—</dd></div><% } %>
+              <div><dt>Cargo por servicio</dt><dd data-cargo>—</dd></div>
               <div class="resumen__total"><dt>Total</dt><dd data-total>—</dd></div>
             </dl>
             <button class="btn btn--primario btn--bloque btn--grande" type="submit"><%= evento.precioTexto === 'Gratis' ? 'Confirmar entradas' : 'Ir a pagar' %></button>
             <% if (evento.precioTexto !== 'Gratis') { %><p class="compra__nota">Pagás con <strong>Mercado Pago</strong> (tarjeta, débito o dinero en cuenta). Te guardamos el lugar <%= minutosPagar %> minutos y, cuando se aprueba, la entrada aparece en <a href="/mis-entradas">Mis entradas</a>.</p><% } %>
           </form>
-          <script type="application/json" id="datosCompra"><%- JSON.stringify({ disponibles: evento.disponibles, precios: Object.fromEntries(evento.sectores.map(s => [s.id, Number(s.precio)])), cargo: sitio.cargoServicio, max: sitio.maxEntradas }).replace(/</g, '\\u003c') %></script>
+          <script type="application/json" id="datosCompra"><%- JSON.stringify({ disponibles: evento.disponibles, precios: Object.fromEntries(evento.sectores.map(s => [s.id, Number(s.precio)])), fijo: sitio.comisionPorEntrada, tasa: tasaMP(), max: sitio.maxEntradas }).replace(/</g, '\\u003c') %></script>
         <% } %>
       </section>
 

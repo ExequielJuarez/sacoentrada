@@ -10,9 +10,11 @@
   <% if (cobros) { %>
     <section class="cobros <%= cobros.conectado ? 'cobros--ok' : '' %>" aria-labelledby="tituloCobros">
       <div class="cobros__texto">
-        <h2 id="tituloCobros"><%= cobros.conectado ? 'Cobros con Mercado Pago: conectado' : 'Conectá tu Mercado Pago para cobrar' %></h2>
+        <h2 id="tituloCobros"><%= cobros.conectado ? 'Cobros con Mercado Pago: conectado' : cobros.estado === 'otro-modo' ? 'Volvé a conectar tu Mercado Pago' : 'Conectá tu Mercado Pago para cobrar' %></h2>
         <% if (cobros.conectado) { %>
-          <p>La plata de tus entradas te llega directo a tu cuenta de Mercado Pago en cada venta.<% if (cobros.simulado) { %> <strong>Modo prueba: todavía no se cobra de verdad.</strong><% } %></p>
+          <p>La plata de tus entradas te llega directo a tu cuenta de Mercado Pago en cada venta.<% if (cobros.simulado) { %> <strong>Modo prueba: todavía no se cobra de verdad.</strong><% } else if (cobros.sitioEnPrueba) { %> <strong>Sandbox (MP_PRUEBA=1): los pagos son de mentira.</strong><% } %></p>
+        <% } else if (cobros.estado === 'otro-modo') { %>
+          <p>La cuenta que tenías conectada era <%= cobros.sitioEnPrueba ? 'real' : 'de prueba (Sandbox)' %> y el sitio ahora <%= cobros.sitioEnPrueba ? 'está en modo prueba' : 'cobra de verdad' %>. Conectá tu cuenta <%= cobros.sitioEnPrueba ? 'de prueba' : 'real' %> de Mercado Pago para seguir vendiendo.</p>
         <% } else { %>
           <p>Las entradas se pagan con Mercado Pago y la plata va directo a tu cuenta. Sin conectarla, tus eventos pagos no se pueden aprobar.</p>
         <% } %>
@@ -29,7 +31,7 @@
     <div class="tarjetas-datos">
       <div><span>Eventos</span><strong><%= lista.length %></strong></div>
       <div><span>Entradas vendidas</span><strong><%= totales.entradas.toLocaleString('es-AR') %></strong></div>
-      <div><span>Recaudado</span><strong><%= formatoPesos(totales.recaudado).replace('Gratis', '$0') %></strong><small>sin cargo por servicio</small></div>
+      <div><span>Recaudado</span><strong><%= formatoPesos(totales.recaudado).replace('Gratis', '$0') %></strong><small>lo que te llega (sin cargo por servicio)</small></div>
     </div>
   <% } %>
 

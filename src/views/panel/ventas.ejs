@@ -8,7 +8,7 @@
   </header>
   <div class="tarjetas-datos">
     <div><span>Entradas vendidas</span><strong><%= entradas %></strong></div>
-    <div><span>Recaudado</span><strong><%= formatoPesos(recaudado).replace('Gratis', '$0') %></strong><small>sin cargo por servicio</small></div>
+    <div><span>Recaudado</span><strong><%= formatoPesos(recaudado).replace('Gratis', '$0') %></strong><small>lo que te llega (sin cargo por servicio)</small></div>
     <div><span>Compras pagadas</span><strong><%= compras.filter(c => c.estado === 'confirmada').length %></strong></div>
   </div>
 

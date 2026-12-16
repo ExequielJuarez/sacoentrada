@@ -35,12 +35,12 @@
       set("[data-subtotal]", "—"); set("[data-cargo]", "—"); set("[data-total]", "—");
       return;
     }
-    const cargoUnidad = Math.round(precio * datos.cargo) / 100;
+    // Misma cuenta que el servidor (src/helpers/cargos.js)
     const subtotal = precio * n;
-    const cargo = cargoUnidad * n;
+    const total = precio > 0 ? Math.ceil((subtotal + datos.fijo * n) / (1 - datos.tasa)) : subtotal;
     set("[data-subtotal]", `${n} × ${pesos(precio)}`);
-    set("[data-cargo]", pesos(cargo));
-    set("[data-total]", pesos(subtotal + cargo));
+    set("[data-cargo]", precio > 0 ? pesos(total - subtotal) : "Sin cargo");
+    set("[data-total]", pesos(total));
   }
 
   form.addEventListener("change", actualizar);

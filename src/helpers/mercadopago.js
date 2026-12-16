@@ -25,7 +25,21 @@ const activo = () => {
 const urlVuelta = () => `${config().sitioUrl}/panel/mercadopago/vuelta`;
 
 // ¿El organizador puede cobrar? (en modo simulado alcanza con haber tocado "Conectar")
-const puedeCobrar = (u) => Boolean(u && u.mpUserId && (activo() ? u.mpUserId !== "SIMULADO" : true));
+// Con credenciales: la cuenta conectada tiene que ser del mismo modo que el sitio
+// (de prueba si MP_PRUEBA=1, real si no). Si no coincide, tiene que conectar de nuevo.
+function puedeCobrar(u) {
+  if (!u || !u.mpUserId) return false;
+  if (!activo()) return true;
+  // Las conexiones hechas antes de guardar este dato se toman como cuentas reales
+  return u.mpUserId !== "SIMULADO" && Boolean(u.mpPrueba ?? false) === config().prueba;
+}
+
+// Qué pasa con la conexión del organizador, para mostrarlo en el panel
+function estadoConexion(u) {
+  if (!u || !u.mpUserId) return "sin";
+  if (puedeCobrar(u)) return "ok";
+  return "otro-modo"; // conectó en modo prueba y el sitio ya cobra de verdad (o al revés)
+}
 
 async function pedir(ruta, { token, metodo = "GET", cuerpo, idempotencia } = {}) {
   const headers = { "Content-Type": "application/json" };
@@ -65,7 +79,9 @@ async function renovar(refreshToken) {
 }
 
 // Datos para guardar en el usuario a partir de la respuesta de /oauth/token
+// Las claves de cuentas de prueba empiezan con "TEST-"; con test_token también son de prueba
 const datosToken = (t) => ({
+  mpPrueba: config().prueba || String(t.access_token || "").startsWith("TEST-"),
   mpUserId: String(t.user_id),
   mpAccessToken: t.access_token,
   mpRefreshToken: t.refresh_token,
@@ -81,6 +97,17 @@ async function tokenDe(organizador) {
     await organizador.update(datosToken(nuevo));
   }
   return organizador.mpAccessToken;
+}
+
+// ¿La cuenta conectada es de prueba? Mercado Pago marca esas cuentas con la etiqueta "test_user"
+async function esCuentaDePrueba(token) {
+  if (String(token || "").startsWith("TEST-")) return true;
+  try {
+    const yo = await pedir("/users/me", { token });
+    return (yo.tags || []).includes("test_user") || /^TEST/i.test(String(yo.nickname || ""));
+  } catch {
+    return false;
+  }
 }
 
 const crearPreferencia = (token, cuerpo, idempotencia) => pedir("/checkout/preferences", { token, metodo: "POST", cuerpo, idempotencia });
@@ -101,4 +128,4 @@ function firmaValida(req, dataId) {
   return esperado.length === partes.v1.length && crypto.timingSafeEqual(Buffer.from(esperado), Buffer.from(partes.v1));
 }
 
-module.exports = { config, activo, puedeCobrar, urlAutorizacion, canjearCodigo, datosToken, tokenDe, crearPreferencia, obtenerPago, firmaValida };
+module.exports = { config, activo, puedeCobrar, estadoConexion, esCuentaDePrueba, urlAutorizacion, canjearCodigo, datosToken, tokenDe, crearPreferencia, obtenerPago, firmaValida };

@@ -9,7 +9,7 @@ HTML con `header`, `main` y `footer`; CSS y JS separados en `public/`, adaptados
 - **Portada**: buscador, categorías, destacados, próximas funciones y "cómo funciona".
 - **Cartelera** (`/cartelera`): filtros por búsqueda, categoría y ciudad.
 - **Evento** (`/eventos/:slug`): afiche, sinopsis, sala, fechas y tipos de entrada con lo que queda en cada uno.
-- **Compra**: elige fecha, ubicación y cantidad; ve el total con el cargo por servicio y confirma (necesita cuenta).
+- **Compra**: elige fecha, ubicación y cantidad; ve el total con el cargo por servicio y paga con Mercado Pago (con o sin cuenta).
   El cupo se controla dentro de una transacción, así nunca se vende de más.
 - **Mis entradas**: cada compra con su código (`SE-XXXXXXXX`) para mostrar en la puerta o imprimir.
 

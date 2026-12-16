@@ -23,6 +23,7 @@ module.exports = (sequelize, DataTypes) => {
       mpRefreshToken: DataTypes.STRING(255),
       mpTokenVence: DataTypes.DATE,
       mpConectadoEn: DataTypes.DATE,
+      mpPrueba: DataTypes.BOOLEAN, // la cuenta conectada es de prueba (Sandbox)
     },
     {
       tableName: "usuarios",

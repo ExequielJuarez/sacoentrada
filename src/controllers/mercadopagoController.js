@@ -28,8 +28,13 @@ module.exports = {
     }
     try {
       const t = await mp.canjearCodigo(String(req.query.code));
-      await req.usuario.update({ ...mp.datosToken(t), mpConectadoEn: new Date() });
-      req.session.flash = "¡Listo! Tu cuenta de Mercado Pago quedó conectada: las ventas te llegan ahí";
+      const dePrueba = await mp.esCuentaDePrueba(t.access_token);
+      if (dePrueba && !mp.config().prueba) {
+        req.session.flash = "Esa es una cuenta de PRUEBA de Mercado Pago y el sitio ya cobra de verdad. Cerrá sesión en Mercado Pago, entrá con tu cuenta real y conectá de nuevo.";
+        return res.redirect("/panel");
+      }
+      await req.usuario.update({ ...mp.datosToken(t), mpPrueba: dePrueba || mp.config().prueba, mpConectadoEn: new Date() });
+      req.session.flash = dePrueba ? "Cuenta de prueba conectada: los pagos son de mentira (Sandbox)" : "¡Listo! Tu cuenta de Mercado Pago quedó conectada: las ventas te llegan ahí";
     } catch (e) {
       console.error("❌ Mercado Pago (conectar):", e.message, e.datos || "");
       req.session.flash = "Mercado Pago no aceptó la conexión. Probá de nuevo.";
@@ -38,7 +43,7 @@ module.exports = {
   },
 
   async desconectar(req, res) {
-    await req.usuario.update({ mpUserId: null, mpAccessToken: null, mpRefreshToken: null, mpTokenVence: null, mpConectadoEn: null });
+    await req.usuario.update({ mpUserId: null, mpAccessToken: null, mpRefreshToken: null, mpTokenVence: null, mpConectadoEn: null, mpPrueba: null });
     req.session.flash = "Desconectaste Mercado Pago: tus eventos pagos no se pueden vender hasta que la conectes otra vez";
     res.redirect("/panel");
   },

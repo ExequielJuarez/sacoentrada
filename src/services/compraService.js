@@ -21,7 +21,7 @@ const LETRAS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 const nuevoCodigo = () => "SE-" + Array.from(crypto.randomBytes(8), (b) => LETRAS[b % LETRAS.length]).join("");
 
 const redondear = (n) => Math.round(n * 100) / 100;
-const cargoPor = (precio) => redondear((precio * sitio.cargoServicio) / 100);
+const cargos = require("../helpers/cargos");
 
 // usuario = null cuando compra sin cuenta (en ese caso el email es obligatorio)
 async function comprar(usuario, eventoId, body) {
@@ -56,7 +56,7 @@ async function comprar(usuario, eventoId, body) {
       if (quedan < cantidad) throw Object.assign(new Error("SIN_CUPO"), { quedan });
 
       const precio = Number(sector.precio);
-      const cargo = redondear(cargoPor(precio) * cantidad);
+      const { cargo, comision, total } = cargos.calcular(precio, cantidad);
       const gratis = precio === 0;
       return db.Compra.create(
         {
@@ -69,7 +69,8 @@ async function comprar(usuario, eventoId, body) {
           cantidad,
           precioUnitario: precio,
           cargoServicio: cargo,
-          total: redondear(precio * cantidad + cargo),
+          comisionSitio: comision,
+          total,
           nombre,
           dni,
           // Las gratis quedan confirmadas al toque; las pagas esperan a Mercado Pago
@@ -176,7 +177,7 @@ const pendienteVigente = (c) => c.estado === "pendiente" && c.venceEn && new Dat
 // A dónde mandar a pagar: link de Mercado Pago (se crea una vez) o la pantalla de prueba
 async function linkDePago(compra) {
   if (!mp.activo()) return `/pagos/simulado/${compra.codigo}`;
-  if (compra.mpLink) return compra.mpLink;
+  if (compra.mpLink && compra.mpLink.includes("sandbox") === mp.config().prueba) return compra.mpLink;
 
   const evento = compra.funcion.evento;
   const organizador = await db.Usuario.scope("conMP").findByPk(evento.organizadorId);
@@ -184,6 +185,8 @@ async function linkDePago(compra) {
   const { sitioUrl, prueba } = mp.config();
   const usuario = compra.usuarioId ? await db.Usuario.findByPk(compra.usuarioId) : null;
   const cargo = Number(compra.cargoServicio);
+  // A tu cuenta va solo tu comisión; el resto del cargo es lo que se queda Mercado Pago
+  const comisionSitio = compra.comisionSitio === null || compra.comisionSitio === undefined ? cargo : Number(compra.comisionSitio);
   const items = [
     {
       id: `sector-${compra.sectorId}`,
@@ -205,7 +208,7 @@ async function linkDePago(compra) {
       payer: usuario ? { email: usuario.email, name: usuario.nombre, surname: usuario.apellido || undefined } : { email: compra.email || undefined },
       external_reference: compra.codigo,
       // Tu comisión: sale del pago y va a la cuenta del sitio; el resto, al organizador
-      marketplace_fee: cargo,
+      marketplace_fee: comisionSitio,
       notification_url: `${sitioUrl}/pagos/mercadopago/aviso?compra=${compra.codigo}`,
       back_urls: { success: vuelta, pending: vuelta, failure: vuelta },
       auto_return: "approved",
@@ -271,4 +274,4 @@ async function vencerReservas() {
   return meta?.affectedRows || 0;
 }
 
-module.exports = { enviarEntrada, comprar, delUsuario, deInvitado, asignarAUsuario, esComprador, porCodigo, cargoPor, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };
+module.exports = { enviarEntrada, comprar, delUsuario, deInvitado, asignarAUsuario, esComprador, porCodigo, pendienteVigente, linkDePago, sincronizarPago, simularPago, vencerReservas, MINUTOS_PARA_PAGAR };

@@ -36,7 +36,7 @@ module.exports = {
   async misEventos(req, res) {
     const lista = await eventos.delPanel({ organizadorId: req.usuario.id });
     const totales = lista.reduce((t, e) => ({ entradas: t.entradas + e.entradas, recaudado: t.recaudado + e.recaudado }), { entradas: 0, recaudado: 0 });
-    const cobros = { conectado: mp.puedeCobrar(req.usuario), simulado: !mp.activo(), desde: req.usuario.mpConectadoEn };
+    const cobros = { conectado: mp.puedeCobrar(req.usuario), estado: mp.estadoConexion(req.usuario), simulado: !mp.activo(), sitioEnPrueba: mp.activo() && mp.config().prueba, desde: req.usuario.mpConectadoEn };
     res.render("panel/eventos", { titulo: "Mis eventos", estilo: "panel", seccion: "eventos", lista, totales, moderacion: false, cobros });
   },
 

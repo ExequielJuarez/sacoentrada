@@ -7,6 +7,7 @@ const COLUMNAS = {
     mp_refresh_token: "VARCHAR(255) NULL",
     mp_token_vence: "DATETIME NULL",
     mp_conectado_en: "DATETIME NULL",
+    mp_prueba: "TINYINT(1) NULL COMMENT '1 = conectó una cuenta de prueba (Sandbox)'",
   },
   compras: {
     vence_en: "DATETIME NULL COMMENT 'hasta cuándo se guarda el lugar si no paga'",
@@ -17,6 +18,7 @@ const COLUMNAS = {
     email: "VARCHAR(120) NULL COMMENT 'email de quien compró (con o sin cuenta)'",
     clave: "CHAR(24) NULL COMMENT 'para ver la entrada sin cuenta (va en el link)'",
     email_enviado_en: "DATETIME NULL COMMENT 'cuándo se mandó la entrada por email'",
+    comision_sitio: "DECIMAL(12,2) NULL COMMENT 'parte del cargo que va al sitio (marketplace_fee)'",
   },
 };
 
