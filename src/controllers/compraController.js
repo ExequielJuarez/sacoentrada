@@ -2,6 +2,7 @@ const compras = require("../services/compraService");
 const eventos = require("../services/eventoService");
 const mp = require("../helpers/mercadopago");
 const noEncontrado = require("../helpers/noEncontrado");
+const entradaPdf = require("../helpers/entradaPdf");
 
 // Datos para reconocer a quien compró sin cuenta: compras de este navegador o la clave del link (?k=)
 function invitado(req) {
@@ -110,6 +111,19 @@ module.exports = {
     res.redirect(`/entradas/${compra.codigo}`);
   },
 
+  // Descargar la entrada en PDF (solo si está pagada; mismos permisos que para verla)
+  async descargar(req, res) {
+    const compra = await compras.porCodigo(req.params.codigo, req.usuario, invitado(req));
+    if (!compra) return noEncontrado(req, res);
+    if (compra.estado !== "confirmada") return res.redirect(`/entradas/${compra.codigo}`);
+    res.set({
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="entrada-${compra.codigo}.pdf"`,
+      "Cache-Control": "private, no-store",
+    });
+    entradaPdf.generar(compra, res);
+  },
+
   async misEntradas(req, res) {
     if (!req.usuario) {
       // Sin cuenta: se muestran las compras hechas en este navegador
@@ -137,6 +151,8 @@ module.exports = {
       compra,
       porPagar: compras.pendienteVigente(compra) && compras.esComprador(compra, req.usuario, invitado(req)),
       // Link para volver a ver la entrada sin cuenta (desde otro celular o más adelante)
+      // Si entró con el link (?k=), la descarga lleva la misma clave
+      linkDescarga: `/entradas/${compra.codigo}/descargar${typeof req.query.k === "string" ? "?k=" + encodeURIComponent(req.query.k) : ""}`,
       linkPrivado: deInvitado ? `${req.protocol}://${req.get("host")}/entradas/${compra.codigo}?k=${compra.clave}` : null,
     });
   },

@@ -24,6 +24,7 @@ const frenoCompra = limitarIntentos({ nombre: "compra", max: 30, ventanaMs: 15 *
 router.post("/eventos/:slug/comprar", frenoCompra, usuarioOpcional, compra.comprar);
 router.get("/mis-entradas", usuarioOpcional, compra.misEntradas);
 router.get("/entradas/:codigo", usuarioOpcional, compra.entrada);
+router.get("/entradas/:codigo/descargar", usuarioOpcional, compra.descargar);
 router.post("/entradas/:codigo/pagar", usuarioOpcional, compra.pagar);
 router.get("/entradas/:codigo/vuelta", usuarioOpcional, compra.vuelta);
 router.get("/pagos/simulado/:codigo", usuarioOpcional, compra.simulado);

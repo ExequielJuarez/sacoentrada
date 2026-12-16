@@ -283,7 +283,7 @@ body:has(.barra-compra) .pie { padding-bottom: 72px; }
   *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .cabecera, .pie, .toast, .acciones, .volver, .panel-menu, .barra-compra, [data-imprimir] { display: none !important; }
+  .cabecera, .pie, .toast, .acciones, .volver, .panel-menu, .barra-compra, .descargar, .sin-cuenta, [data-imprimir] { display: none !important; }
 }
 
 /* Botón de Mercado Pago */

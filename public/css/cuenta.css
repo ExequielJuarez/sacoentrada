@@ -90,3 +90,7 @@
 .sin-cuenta p:last-child { margin-bottom: 0; }
 .sin-cuenta__link { width: 100%; margin-bottom: .75rem; padding: .7rem .8rem; border: 1px solid var(--linea); border-radius: 10px; background: var(--tarjeta); font: inherit; font-size: .85rem; color: var(--tinta); }
 .sin-cuenta a { color: var(--marca); font-weight: 600; }
+
+/* Botón para descargar la entrada */
+.descargar { margin: 1rem 0; text-align: center; }
+.descargar p { margin: .5rem 0 0; font-size: .88rem; }
