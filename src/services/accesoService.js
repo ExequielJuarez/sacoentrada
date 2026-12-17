@@ -15,10 +15,15 @@ const incluir = [
   { model: db.Sector, as: "sector", attributes: ["nombre"] },
 ];
 
-// ¿La función es hoy? (de 6 h antes a 12 h después de la hora de inicio)
-function esHoy(fecha) {
-  const d = new Date(fecha).getTime() - Date.now();
-  return d < 6 * 3600e3 && d > -12 * 3600e3;
+// Día calendario en hora de Argentina (el servidor puede estar en otra zona horaria)
+const diaAR = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Argentina/Buenos_Aires" });
+
+// ¿La entrada es para hoy? Vale todo el día de la función (hora argentina)
+// y también hasta 12 h después del inicio, por si la función sigue pasada la medianoche.
+function esHoy(fecha, ahora = new Date()) {
+  if (diaAR(fecha) === diaAR(ahora)) return true;
+  const desdeInicio = ahora.getTime() - new Date(fecha).getTime();
+  return desdeInicio >= 0 && desdeInicio < 12 * 3600e3;
 }
 
 function resumen(c) {
@@ -83,4 +88,4 @@ async function ingresadasHoy(usuario) {
   return filas.reduce((t, f) => t + f.cantidad, 0);
 }
 
-module.exports = { normalizar, controlar, deshacer, ingresadasHoy };
+module.exports = { normalizar, controlar, deshacer, ingresadasHoy, esHoy };
