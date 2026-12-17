@@ -37,7 +37,8 @@
     }
     // Misma cuenta que el servidor (src/helpers/cargos.js)
     const subtotal = precio * n;
-    const total = precio > 0 ? Math.ceil((subtotal + datos.fijo * n) / (1 - datos.tasa)) : subtotal;
+    const hayCargo = datos.fijo > 0 || datos.tasa > 0;
+    const total = precio > 0 && hayCargo ? Math.ceil((subtotal + datos.fijo * n) / (1 - datos.tasa)) : subtotal;
     set("[data-subtotal]", `${n} × ${pesos(precio)}`);
     set("[data-cargo]", precio > 0 ? pesos(total - subtotal) : "Sin cargo");
     set("[data-total]", pesos(total));

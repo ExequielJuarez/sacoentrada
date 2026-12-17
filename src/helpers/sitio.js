@@ -9,6 +9,9 @@ module.exports = () => ({
   comisionMP: Math.min(20, Math.max(0, Number(process.env.MP_COMISION ?? 6.19) || 0)),
   ivaMP: Math.min(50, Math.max(0, Number(process.env.MP_IVA ?? 21) || 0)),
   // Qué parte de la comisión de Mercado Pago paga el comprador (en %); el resto lo pone el organizador
-  parteComprador: Math.min(100, Math.max(0, Number(process.env.MP_PARTE_COMPRADOR ?? 50) || 0)),
+  // 0 = el comprador paga solo el precio de la entrada
+  parteComprador: Math.min(100, Math.max(0, Number(process.env.MP_PARTE_COMPRADOR ?? 0) || 0)),
+  // ¿Quién paga la comisión del sitio? "organizador" (sale de lo que cobra) o "comprador" (se suma al cargo)
+  comisionLaPaga: String(process.env.COMISION_LA_PAGA || "organizador").trim().toLowerCase() === "comprador" ? "comprador" : "organizador",
   maxEntradas: Math.min(20, Math.max(1, Number(process.env.MAX_ENTRADAS) || 10)),
 });
