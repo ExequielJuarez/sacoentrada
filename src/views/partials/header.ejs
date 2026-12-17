@@ -34,13 +34,7 @@
       <% } %>
     </div>
   </div>
-  <nav class="subnav" aria-label="Categorías">
-    <ul class="subnav__lista contenedor">
-      <li><a href="/cartelera" class="<%= sec === 'cartelera' && !catActual ? 'activo' : '' %>">Todos</a></li>
-      <% categorias.LISTA.forEach(c => { %><li><a href="/cartelera?categoria=<%= c.clave %>" class="<%= catActual === c.clave ? 'activo' : '' %>"><%= c.nombre %></a></li><% }) %>
-      <li class="subnav__destacado"><a href="/publicar" class="<%= sec === 'publicar' ? 'activo' : '' %>">Publicá tu evento</a></li>
-    </ul>
-  </nav>
+  <% if (!locals.subnavAbajo) { %><%- include('subnav') %><% } %>
 </header>
 
 <%# Cajón lateral del menú (celular y tablet) %>

@@ -289,3 +289,6 @@ body:has(.barra-compra) .pie { padding-bottom: 72px; }
 /* Botón de Mercado Pago */
 .btn--mp { background: #009ee3; color: #fff; border-color: #009ee3; }
 .btn--mp:hover { background: #0089c6; border-color: #0089c6; color: #fff; }
+
+/* En el inicio la franja de categorías va debajo del carrusel */
+.subnav--abajo { border-top: 1px solid #dcdee1; }

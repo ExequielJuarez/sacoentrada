@@ -1,0 +1,9 @@
+<%# Franja gris de categorías. Va dentro del encabezado, salvo en el inicio (debajo del carrusel). %>
+<% const sec = locals.seccion || ''; const catActual = locals.filtros ? filtros.categoria : ''; %>
+  <nav class="subnav<%= locals.subnavAbajo ? ' subnav--abajo' : '' %>" aria-label="Categorías">
+    <ul class="subnav__lista contenedor">
+      <li><a href="/cartelera" class="<%= sec === 'cartelera' && !catActual ? 'activo' : '' %>">Todos</a></li>
+      <% categorias.LISTA.forEach(c => { %><li><a href="/cartelera?categoria=<%= c.clave %>" class="<%= catActual === c.clave ? 'activo' : '' %>"><%= c.nombre %></a></li><% }) %>
+      <li class="subnav__destacado"><a href="/publicar" class="<%= sec === 'publicar' ? 'activo' : '' %>">Publicá tu evento</a></li>
+    </ul>
+  </nav>
