@@ -11,7 +11,10 @@ module.exports = {
       eventos.cartelera({ limite: 8 }),
       eventos.conteoPorCategoria(),
     ]);
-    res.render("inicio", { titulo: "Entradas para teatro, musicales y shows", estilo: "sitio", destacados, proximos, conteo });
+    // Carrusel de la portada: primero los destacados, y se completa con los próximos (hasta 6)
+    const vistos = new Set();
+    const vitrina = [...destacados, ...proximos].filter((e) => !vistos.has(e.id) && vistos.add(e.id)).slice(0, 6);
+    res.render("inicio", { titulo: "Entradas para teatro, musicales y shows", estilo: "sitio", scripts: ["vitrina"], vitrina, proximos, conteo });
   },
 
   async cartelera(req, res) {

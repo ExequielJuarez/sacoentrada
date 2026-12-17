@@ -1,32 +1,38 @@
 <%- include('partials/head') %>
 <%- include('partials/header') %>
 <main id="contenido">
-  <section class="portada contenedor">
-    <div class="portada__banner">
-      <div>
-        <p class="portada__sobre">Teatro · Musicales · Shows</p>
-        <h1>Tu próxima función, a un toque</h1>
-        <p>Elegí la obra, la fecha y la ubicación. Tu entrada queda en el celular.</p>
-      </div>
-      <a class="btn btn--blanco" href="/cartelera">Ver cartelera</a>
-    </div>
-  </section>
-
-  <% if (destacados.length) { %>
-  <section class="contenedor bloque" aria-labelledby="tituloDestacados">
-    <header class="bloque__cabeza"><h2 id="tituloDestacados">Destacados</h2></header>
-    <div class="carrusel" tabindex="0" aria-label="Eventos destacados (deslizá para ver más)">
-      <% destacados.forEach(evento => { %>
-        <a class="destacado" href="/eventos/<%= evento.slug %>">
-          <%- include('partials/afiche', { evento }) %>
-          <span class="destacado__info">
-            <strong><%= evento.titulo %></strong>
-            <small><%= evento.proxima ? fechas.dia(evento.proxima) + ' · ' : '' %><%= evento.lugar %></small>
-          </span>
-        </a>
+  <% if (vitrina.length) { %>
+  <section class="vitrina" aria-roledescription="carrusel" aria-label="Eventos destacados" data-vitrina>
+    <h1 class="oculto">Entradas para teatro, musicales y shows</h1>
+    <div class="vitrina__pista" data-pista>
+      <% vitrina.forEach((evento, i) => { %>
+        <article class="vitrina__slide" aria-roledescription="diapositiva" aria-label="<%= i + 1 %> de <%= vitrina.length %>: <%= evento.titulo %>" data-slide>
+          <% if (evento.imagen) { %><div class="vitrina__fondo" style="background-image: url('<%= evento.imagen %>')" aria-hidden="true"></div><% } %>
+          <div class="vitrina__contenido contenedor">
+            <a class="vitrina__afiche" href="/eventos/<%= evento.slug %>" tabindex="-1" aria-hidden="true">
+              <%- include('partials/afiche', { evento, carga: i === 0 ? 'eager' : 'lazy' }) %>
+              <span class="vitrina__cat"><%= evento.categoriaNombre %></span>
+            </a>
+            <div class="vitrina__info">
+              <h2><a href="/eventos/<%= evento.slug %>"><%= evento.titulo %></a></h2>
+              <ul class="vitrina__datos">
+                <% if (evento.proxima) { %><li><%- include('partials/icono', { n: 'calendario' }) %><%= fechas.dia(evento.proxima) %> · <%= fechas.hora(evento.proxima) %> h</li><% } %>
+                <li><%- include('partials/icono', { n: 'lugar' }) %><%= evento.lugar %></li>
+              </ul>
+              <a class="btn btn--primario btn--grande vitrina__boton" href="/eventos/<%= evento.slug %>#comprar">Comprar entradas</a>
+            </div>
+          </div>
+        </article>
       <% }) %>
     </div>
+    <% if (vitrina.length > 1) { %>
+      <div class="vitrina__puntos" role="group" aria-label="Elegir evento">
+        <% vitrina.forEach((evento, i) => { %><button type="button" class="vitrina__punto" aria-label="Ver <%= evento.titulo %>" aria-current="<%= i === 0 ? 'true' : 'false' %>" data-punto="<%= i %>"></button><% }) %>
+      </div>
+    <% } %>
   </section>
+  <% } else { %>
+    <h1 class="oculto">Entradas para teatro, musicales y shows</h1>
   <% } %>
 
   <section class="contenedor bloque" aria-labelledby="tituloProximos">
