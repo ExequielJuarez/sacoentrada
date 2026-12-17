@@ -3,6 +3,7 @@ const eventos = require("../services/eventoService");
 const mp = require("../helpers/mercadopago");
 const noEncontrado = require("../helpers/noEncontrado");
 const entradaPdf = require("../helpers/entradaPdf");
+const qr = require("../helpers/qr");
 
 // Datos para reconocer a quien compró sin cuenta: compras de este navegador o la clave del link (?k=)
 function invitado(req) {
@@ -154,6 +155,8 @@ module.exports = {
       // Si entró con el link (?k=), la descarga lleva la misma clave
       linkDescarga: `/entradas/${compra.codigo}/descargar${typeof req.query.k === "string" ? "?k=" + encodeURIComponent(req.query.k) : ""}`,
       linkPrivado: deInvitado ? `${req.protocol}://${req.get("host")}/entradas/${compra.codigo}?k=${compra.clave}` : null,
+      // El QR se muestra solo con la entrada pagada (es lo que se escanea en la puerta)
+      qrSvg: compra.estado === "confirmada" ? await qr.svg(compra.codigo) : null,
     });
   },
 };

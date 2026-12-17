@@ -1,0 +1,38 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="contenido" class="contenedor pagina control">
+  <header class="pagina__cabeza">
+    <div><p class="etiqueta">Puerta</p><h1>Control de acceso</h1></div>
+    <p class="control__contador" aria-live="polite"><strong data-ingresadas><%= ingresadas %></strong> <span>ingresaron hoy</span></p>
+  </header>
+  <%- include('../partials/panel-menu') %>
+
+  <section class="control__camara" aria-label="Escanear con la cámara">
+    <div class="control__visor" data-visor hidden>
+      <video data-video playsinline muted></video>
+      <span class="control__marco" aria-hidden="true"></span>
+    </div>
+    <button class="btn btn--primario btn--grande btn--bloque" type="button" data-camara>Abrir cámara para escanear</button>
+    <p class="tenue control__ayuda" data-ayuda>Apuntá al código QR de la entrada (en el celular del cliente o impresa).</p>
+  </section>
+
+  <form class="control__manual caja" data-manual autocomplete="off">
+    <label class="campo">
+      <span>O escribí el código</span>
+      <input name="codigo" inputmode="text" autocapitalize="characters" spellcheck="false" placeholder="SE-XXXXXXXX" maxlength="14" required>
+    </label>
+    <button class="btn btn--linea btn--bloque" type="submit">Revisar entrada</button>
+  </form>
+
+  <section class="resultado" data-resultado hidden aria-live="assertive">
+    <p class="resultado__titulo" data-titulo></p>
+    <p class="resultado__mensaje" data-mensaje></p>
+    <dl class="resultado__datos" data-datos></dl>
+    <div class="resultado__acciones">
+      <button class="btn btn--primario btn--bloque" type="button" data-confirmar hidden>Dejar pasar igual</button>
+      <button class="btn btn--linea btn--bloque" type="button" data-deshacer hidden>Deshacer ingreso</button>
+      <button class="btn btn--linea btn--bloque" type="button" data-siguiente>Escanear otra</button>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

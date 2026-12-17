@@ -158,7 +158,8 @@ async function enviarEntrada(compraId) {
       `Código para la puerta: ${compra.codigo} (a nombre de ${compra.nombre}, DNI ${compra.dni})`,
       `Ver tu entrada: ${link}`,
     ].join("\n");
-    await correo.enviar({ para, asunto: `Tu entrada para ${ev.titulo} · ${compra.codigo}`, html, texto });
+    const adjuntos = [{ filename: `qr-${compra.codigo}.png`, content: await require("../helpers/qr").png(compra.codigo), cid: "qr-entrada" }];
+    await correo.enviar({ para, asunto: `Tu entrada para ${ev.titulo} · ${compra.codigo}`, html, texto, adjuntos });
     return true;
   } catch (e) {
     // Si falló, se libera la marca para poder reintentar

@@ -19,6 +19,8 @@ const COLUMNAS = {
     clave: "CHAR(24) NULL COMMENT 'para ver la entrada sin cuenta (va en el link)'",
     email_enviado_en: "DATETIME NULL COMMENT 'cuándo se mandó la entrada por email'",
     comision_sitio: "DECIMAL(12,2) NULL COMMENT 'parte del cargo que va al sitio (marketplace_fee)'",
+    ingreso_en: "DATETIME NULL COMMENT 'cuándo se escaneó en la puerta'",
+    ingreso_por: "INT UNSIGNED NULL COMMENT 'quién la escaneó (usuario)'",
   },
 };
 

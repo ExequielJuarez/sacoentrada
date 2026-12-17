@@ -35,6 +35,7 @@
         <tr><td align="center" style="padding:8px 24px 4px;">
           <p style="margin:0 0 6px;font-size:12px;color:#777;text-transform:uppercase;letter-spacing:1px;">Código para la puerta</p>
           <p style="margin:0 0 6px;font-family:'Courier New',monospace;font-size:30px;font-weight:bold;letter-spacing:3px;color:#c8073f;"><%= compra.codigo %></p>
+          <img src="cid:qr-entrada" width="180" height="180" alt="Código QR de la entrada <%= compra.codigo %>" style="display:block;margin:6px auto 10px;width:180px;height:180px;border:0;">
           <p style="margin:0 0 18px;font-size:14px;color:#555;">A nombre de <strong><%= compra.nombre %></strong> · DNI <%= compra.dni %></p>
           <a href="<%= link %>" style="display:inline-block;padding:14px 28px;background:#c8073f;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:bold;font-size:16px;">Ver mi entrada</a>
         </td></tr>

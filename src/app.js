@@ -20,13 +20,14 @@ app.use((req, res, next) => {
     "X-Content-Type-Options": "nosniff",
     "X-Frame-Options": "SAMEORIGIN",
     "Referrer-Policy": "strict-origin-when-cross-origin",
-    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "Permissions-Policy": "camera=(self), microphone=(), geolocation=()", // cámara: escanear entradas en la puerta
   });
   if (req.secure) res.set("Strict-Transport-Security", "max-age=15552000");
   next();
 });
 
 app.use(express.static(path.join(__dirname, "../public")));
+app.get("/js/vendor/jsQR.js", (req, res) => res.sendFile(require.resolve("jsqr/dist/jsQR.js"), { maxAge: "7d" }));
 app.get("/favicon.ico", (req, res) => res.redirect(301, "/img/favicon.svg"));
 app.use(express.urlencoded({ extended: false, limit: "200kb" }));
 app.use(express.json({ limit: "200kb" }));

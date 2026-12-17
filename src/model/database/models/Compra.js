@@ -25,6 +25,8 @@ module.exports = (sequelize, DataTypes) => {
       clave: DataTypes.CHAR(24),
       emailEnviadoEn: DataTypes.DATE,
       comisionSitio: DataTypes.DECIMAL(12, 2), // lo que va al admin; el resto del cargo cubre a Mercado Pago
+      ingresoEn: DataTypes.DATE, // cuándo entró (se escaneó en la puerta)
+      ingresoPor: DataTypes.INTEGER.UNSIGNED,
     },
     { tableName: "compras", updatedAt: false }
   );

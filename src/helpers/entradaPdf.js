@@ -10,22 +10,7 @@ const NEGRO = "#0d0d0d";
 const GRIS = "#6b6b6b";
 const FONDO = "#f1f2f4";
 
-// Barras decorativas a partir del código (las mismas que se ven en la página)
-const anchosBarras = (codigo) =>
-  [...codigo.replace("SE-", "")].flatMap((ch) => {
-    const n = ch.charCodeAt(0);
-    return [(n % 3) + 1, ((n >> 2) % 3) + 1, ((n >> 4) % 2) + 2].map((a) => a * 0.9);
-  });
-const SEPARACION = 2.2;
-
-function barras(doc, codigo, centroX, y, alto) {
-  const anchos = anchosBarras(codigo);
-  let x = centroX - anchos.reduce((t, a) => t + a + SEPARACION, -SEPARACION) / 2;
-  for (const a of anchos) {
-    doc.rect(x, y, a, alto).fill(NEGRO);
-    x += a + SEPARACION;
-  }
-}
+const qr = require("./qr");
 
 function generar(compra, salida) {
   const ev = compra.funcion.evento;
@@ -67,16 +52,17 @@ function generar(compra, salida) {
   doc.font("Helvetica-Bold").fontSize(7.5).fillColor(GRIS).text("CÓDIGO PARA LA PUERTA", M, y, { width: ancho, align: "center", characterSpacing: 1 });
   y += 12;
   doc.font("Courier-Bold").fontSize(24).fillColor(MARCA).text(compra.codigo, M, y, { width: ancho, align: "center", characterSpacing: 2 });
-  y += 30;
-  barras(doc, compra.codigo, W / 2, y, 34);
-  y += 42;
+  y += 28;
+  const LADO_QR = 96;
+  qr.enPdf(doc, compra.codigo, (W - LADO_QR) / 2, y, LADO_QR);
+  y += LADO_QR + 6;
   doc.font("Helvetica").fontSize(9).fillColor(NEGRO).text(`A nombre de ${compra.nombre} · DNI ${compra.dni}`, M, y, { width: ancho, align: "center" });
   y = doc.y + 10;
 
   // Total y aviso
   doc.font("Helvetica").fontSize(8.5).fillColor(GRIS).text(`${compra.cantidad} × ${pesos(compra.precioUnitario)}${Number(compra.cargoServicio) ? " + cargo " + pesos(compra.cargoServicio) : ""}`, M, y, { width: ancho, align: "center" });
   doc.font("Helvetica-Bold").fontSize(10).fillColor(NEGRO).text(`Total pagado: ${pesos(compra.total)}`, M, doc.y + 2, { width: ancho, align: "center" });
-  doc.font("Helvetica").fontSize(7.5).fillColor(GRIS).text("Mostrá este código (en el celular o impreso) y tu DNI en la puerta.", M, doc.page.height - 30, { width: ancho, align: "center" });
+  doc.font("Helvetica").fontSize(7.5).fillColor(GRIS).text("Mostrá el QR (en el celular o impreso) y tu DNI en la puerta.", M, doc.page.height - 30, { width: ancho, align: "center" });
 
   doc.end();
 }

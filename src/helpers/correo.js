@@ -34,7 +34,7 @@ function obtenerTransporte() {
 
 const CARPETA_PRUEBA = path.join(__dirname, "../../correos-prueba");
 
-async function enviar({ para, asunto, html, texto }) {
+async function enviar({ para, asunto, html, texto, adjuntos }) {
   if (!activo()) {
     if (process.env.NODE_ENV === "production") {
       console.warn(`⚠️  Falta configurar SMTP: no se envió el email "${asunto}" a ${para}`);
@@ -46,7 +46,7 @@ async function enviar({ para, asunto, html, texto }) {
     console.log(`📧 (modo prueba) Email "${asunto}" para ${para} → ${path.relative(process.cwd(), archivo)}`);
     return { enviado: false, archivo };
   }
-  await obtenerTransporte().sendMail({ from: config().desde, to: para, subject: asunto, html, text: texto });
+  await obtenerTransporte().sendMail({ from: config().desde, to: para, subject: asunto, html, text: texto, attachments: adjuntos });
   return { enviado: true };
 }
 

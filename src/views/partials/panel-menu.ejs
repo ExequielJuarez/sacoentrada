@@ -3,6 +3,7 @@
 <nav class="panel-menu" aria-label="Panel">
   <a href="/panel" class="<%= sec === 'eventos' ? 'activo' : '' %>">Mis eventos</a>
   <a href="/panel/eventos/nuevo" class="<%= sec === 'nuevo' ? 'activo' : '' %>">+ Publicar evento</a>
+  <a href="/panel/control" class="<%= sec === 'control' ? 'activo' : '' %>">Escanear entradas</a>
   <% if (esAdmin(usuarioLocal)) { %>
     <a href="/panel/moderacion" class="<%= sec === 'moderacion' ? 'activo' : '' %>">Moderación</a>
     <a href="/panel/usuarios" class="<%= sec === 'usuarios' ? 'activo' : '' %>">Usuarios</a>

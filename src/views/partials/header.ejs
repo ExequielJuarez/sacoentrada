@@ -23,7 +23,7 @@
           <div class="usuario__menu">
             <p><strong><%= u.nombre %> <%= u.apellido %></strong><small><%= u.email %></small></p>
             <a href="/mis-entradas">Mis entradas</a>
-            <% if (esOrganizador(u)) { %><a href="/panel">Mis eventos</a><a href="/panel/eventos/nuevo">Publicar un evento</a><% } %>
+            <% if (esOrganizador(u)) { %><a href="/panel">Mis eventos</a><a href="/panel/eventos/nuevo">Publicar un evento</a><a href="/panel/control">Escanear entradas</a><% } %>
             <% if (esAdmin(u)) { %><a href="/panel/moderacion">Moderación</a><% } %>
             <a href="/mi-cuenta">Mi cuenta</a>
             <form action="/salir" method="POST"><button type="submit">Cerrar sesión</button></form>
@@ -67,7 +67,7 @@
       <li><a href="/cartelera">Cartelera</a></li>
       <% if (u) { %>
         <li><a href="/mis-entradas">Mis entradas</a></li>
-        <% if (esOrganizador(u)) { %><li><a href="/panel">Mis eventos</a></li><li><a href="/panel/eventos/nuevo">Publicar un evento</a></li><% } %>
+        <% if (esOrganizador(u)) { %><li><a href="/panel">Mis eventos</a></li><li><a href="/panel/eventos/nuevo">Publicar un evento</a></li><li><a href="/panel/control">Escanear entradas</a></li><% } %>
         <% if (esAdmin(u)) { %><li><a href="/panel/moderacion">Moderación</a></li><% } %>
         <li><a href="/mi-cuenta">Mi cuenta</a></li>
       <% } else { %>

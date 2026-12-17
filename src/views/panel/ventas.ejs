@@ -4,7 +4,7 @@
   <a class="volver" href="/panel">← Mis eventos</a>
   <header class="pagina__cabeza">
     <div><p class="etiqueta">Ventas</p><h1><%= evento.titulo %></h1></div>
-    <button class="btn btn--linea" type="button" data-imprimir>Imprimir lista para la puerta</button>
+    <div class="pagina__acciones"><a class="btn btn--primario" href="/panel/control">Escanear entradas</a><button class="btn btn--linea" type="button" data-imprimir>Imprimir lista para la puerta</button></div>
   </header>
   <div class="tarjetas-datos">
     <div><span>Entradas vendidas</span><strong><%= entradas %></strong></div>
@@ -36,7 +36,7 @@
     <% } else { %>
     <div class="tabla-scroll">
       <table class="tabla">
-        <thead><tr><th>Código</th><th>A nombre de</th><th>DNI</th><th>Función</th><th>Ubicación</th><th>Cant.</th><th>Total</th><th>Pago</th></tr></thead>
+        <thead><tr><th>Código</th><th>A nombre de</th><th>DNI</th><th>Función</th><th>Ubicación</th><th>Cant.</th><th>Total</th><th>Pago</th><th>Ingreso</th></tr></thead>
         <tbody>
           <% compras.forEach(c => { %>
             <tr class="<%= c.estado !== 'confirmada' && c.estado !== 'pendiente' ? 'tachado' : '' %>">
@@ -48,6 +48,7 @@
               <td><%= c.cantidad %></td>
               <td><%= formatoPesos(c.total) %></td>
               <td><% const ep = { confirmada: ['publicado', 'Pagada'], pendiente: ['pendiente', 'Pagando'], vencida: ['', 'No pagó'], rechazada: ['rechazado', 'Rechazada'], cancelada: ['rechazado', 'Devuelta'] }[c.estado] || ['', c.estado]; %><span class="estado <%= ep[0] ? 'estado--' + ep[0] : '' %>"><%= ep[1] %></span></td>
+              <td><%= c.ingresoEn ? 'Entró ' + fechas.hora(c.ingresoEn) + ' h' : '—' %></td>
             </tr>
           <% }) %>
         </tbody>

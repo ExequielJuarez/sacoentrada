@@ -41,8 +41,8 @@
 .ticket__codigo > strong { font: 700 clamp(1.4rem, 7vw, 2rem)/1 ui-monospace, "Cascadia Mono", Consolas, monospace; letter-spacing: .1em; color: var(--marca); }
 .ticket__codigo small { color: var(--gris); }
 .ticket--cancelada { filter: grayscale(1); opacity: .7; }
-.barras { display: flex; align-items: stretch; gap: 3px; height: 64px; padding: 6px 10px; max-width: 100%; overflow: hidden; }
-.barras i { display: block; width: var(--a); background: var(--negro); }
+.ticket__qr { width: min(220px, 70%); margin: .6rem auto 0; line-height: 0; }
+.ticket__qr svg { width: 100%; height: auto; display: block; }
 .resumen { margin: 0 0 1.2rem; padding: .9rem 1rem; border-radius: 12px; background: var(--tarjeta); }
 .resumen div { display: flex; justify-content: space-between; gap: 1rem; padding: .25rem 0; color: var(--gris); }
 .resumen dd { margin: 0; color: var(--tinta); font-weight: 500; }

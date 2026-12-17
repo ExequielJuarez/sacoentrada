@@ -37,7 +37,7 @@
     <div class="ticket__codigo">
       <span>Código para la puerta</span>
       <strong><%= compra.codigo %></strong>
-      <div class="barras" aria-hidden="true"><% compra.codigo.replace('SE-', '').split('').forEach(ch => { const n = ch.charCodeAt(0); %><i style="--a:<%= (n % 3) + 1 %>px"></i><i style="--a:<%= ((n >> 2) % 3) + 1 %>px"></i><i style="--a:<%= ((n >> 4) % 2) + 2 %>px"></i><% }) %></div>
+      <% if (locals.qrSvg) { %><div class="ticket__qr" role="img" aria-label="Código QR de la entrada <%= compra.codigo %>"><%- qrSvg %></div><% } %>
       <small>A nombre de <strong><%= compra.nombre %></strong> · DNI <%= compra.dni %></small>
     </div>
     <% } %>
