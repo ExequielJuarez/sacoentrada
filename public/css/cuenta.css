@@ -94,3 +94,5 @@
 /* Botón para descargar la entrada */
 .descargar { margin: 1rem 0; text-align: center; }
 .descargar p { margin: .5rem 0 0; font-size: .88rem; }
+
+.aviso--email { margin: 0 0 1rem; background: var(--ambar-claro); color: var(--tinta); line-height: 1.45; }

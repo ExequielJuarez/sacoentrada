@@ -47,6 +47,9 @@
       <a class="btn btn--primario btn--bloque btn--grande" href="<%= linkDescarga %>" download>Descargar entrada (PDF)</a>
       <p class="tenue">Guardala en el celular y mostrala en la puerta con tu DNI.</p>
     </div>
+    <% if (locals.emailEntrada) { %>
+      <p class="aviso aviso--email" role="status">📧 También te mandamos la entrada por email a <strong><%= emailEntrada %></strong>. Si no la ves en la bandeja de entrada, <strong>revisá la carpeta de spam o correo no deseado</strong> y marcala como "No es spam".</p>
+    <% } %>
   <% } %>
   <dl class="resumen resumen--caja">
     <div><dt><%= compra.cantidad %> × <%= formatoPesos(compra.precioUnitario) %></dt><dd><%= formatoPesos(compra.precioUnitario * compra.cantidad) %></dd></div>

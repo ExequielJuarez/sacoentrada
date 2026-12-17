@@ -4,6 +4,7 @@ const mp = require("../helpers/mercadopago");
 const noEncontrado = require("../helpers/noEncontrado");
 const entradaPdf = require("../helpers/entradaPdf");
 const qr = require("../helpers/qr");
+const correo = require("../helpers/correo");
 
 // Datos para reconocer a quien compró sin cuenta: compras de este navegador o la clave del link (?k=)
 function invitado(req) {
@@ -157,6 +158,11 @@ module.exports = {
       linkPrivado: deInvitado ? `${req.protocol}://${req.get("host")}/entradas/${compra.codigo}?k=${compra.clave}` : null,
       // El QR se muestra solo con la entrada pagada (es lo que se escanea en la puerta)
       qrSvg: compra.estado === "confirmada" ? await qr.svg(compra.codigo) : null,
+      // A qué email se mandó la entrada (solo se le muestra al comprador, y si el correo está configurado)
+      emailEntrada:
+        compra.estado === "confirmada" && correo.activo() && compras.esComprador(compra, req.usuario, invitado(req))
+          ? compra.email || (req.usuario && compra.usuarioId === req.usuario.id ? req.usuario.email : null)
+          : null,
     });
   },
 };
